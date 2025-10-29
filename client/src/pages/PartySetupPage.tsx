@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Crown, Plus, Trash2, Users, ArrowLeft } from "lucide-react";
+import { Crown, Plus, Trash2, Users, ArrowLeft, Target } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ export default function PartySetupPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [playerNames, setPlayerNames] = useState<string[]>(["", ""]);
+  const [targetChallenges, setTargetChallenges] = useState<number | undefined>(undefined);
 
   // Vérifier si premium
   const { data: premiumState } = useQuery<PremiumState>({
@@ -28,15 +29,18 @@ export default function PartySetupPage() {
   }, [premiumState, setLocation]);
 
   const createPartyMutation = useMutation({
-    mutationFn: async (names: string[]) => {
-      const players = names.map((name, index) => ({
+    mutationFn: async (data: { names: string[]; targetChallenges?: number }) => {
+      const players = data.names.map((name, index) => ({
         id: `player_${Date.now()}_${index}`,
         name: name.trim(),
         drinksCount: 0,
         challengesCompleted: [],
       }));
 
-      const res = await apiRequest("POST", "/api/party", { players });
+      const res = await apiRequest("POST", "/api/party", { 
+        players,
+        targetChallenges: data.targetChallenges,
+      });
       return await res.json() as GameParty;
     },
     onSuccess: (party) => {
@@ -110,7 +114,10 @@ export default function PartySetupPage() {
       return;
     }
 
-    createPartyMutation.mutate(validNames);
+    createPartyMutation.mutate({ 
+      names: validNames,
+      targetChallenges: targetChallenges,
+    });
   };
 
   const containerVariants = {
@@ -232,6 +239,60 @@ export default function PartySetupPage() {
                 Ajouter un joueur
               </Button>
             </motion.div>
+          </Card>
+
+          <Card className="p-6 bg-white/95 backdrop-blur-sm">
+            <div className="flex items-center gap-2 mb-4">
+              <Target className="w-5 h-5 text-orange-600" />
+              <h2 className="text-xl font-bold text-gray-900">
+                Nombre de défis
+              </h2>
+            </div>
+            <p className="text-sm text-gray-600 mb-4">
+              Choisis combien de défis vous voulez faire (optionnel)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={() => setTargetChallenges(10)}
+                data-testid="button-target-10"
+                variant={targetChallenges === 10 ? "default" : "outline"}
+                className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                  targetChallenges === 10 ? "bg-orange-500" : ""
+                }`}
+              >
+                10 défis
+              </Button>
+              <Button
+                onClick={() => setTargetChallenges(20)}
+                data-testid="button-target-20"
+                variant={targetChallenges === 20 ? "default" : "outline"}
+                className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                  targetChallenges === 20 ? "bg-orange-500" : ""
+                }`}
+              >
+                20 défis
+              </Button>
+              <Button
+                onClick={() => setTargetChallenges(50)}
+                data-testid="button-target-50"
+                variant={targetChallenges === 50 ? "default" : "outline"}
+                className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                  targetChallenges === 50 ? "bg-orange-500" : ""
+                }`}
+              >
+                50 défis
+              </Button>
+              <Button
+                onClick={() => setTargetChallenges(undefined)}
+                data-testid="button-target-unlimited"
+                variant={targetChallenges === undefined ? "default" : "outline"}
+                className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                  targetChallenges === undefined ? "bg-orange-500" : ""
+                }`}
+              >
+                Illimité
+              </Button>
+            </div>
           </Card>
 
           <motion.div variants={itemVariants}>

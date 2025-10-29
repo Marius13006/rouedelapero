@@ -185,9 +185,18 @@ export default function WheelPage() {
           {modeLabels[mode]}
         </h2>
         {party && (
-          <p className="text-white/90 text-sm mt-2" data-testid="text-players-count">
-            {party.players.length} joueurs
-          </p>
+          <>
+            <p className="text-white/90 text-sm mt-2" data-testid="text-players-count">
+              {party.players.length} joueurs
+            </p>
+            {party.targetChallenges && (
+              <div className="mt-2 inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
+                <p className="text-white font-semibold text-sm" data-testid="text-progress">
+                  {party.challengesCompletedCount} / {party.targetChallenges} défis
+                </p>
+              </div>
+            )}
+          </>
         )}
       </motion.div>
 

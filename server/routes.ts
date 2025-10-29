@@ -29,9 +29,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = z.object({
         players: z.array(playerSchema),
+        targetChallenges: z.number().min(1).optional(),
       }).parse(req.body);
       
-      const party = await storage.createGameParty(validatedData.players);
+      const party = await storage.createGameParty(validatedData.players, validatedData.targetChallenges);
       res.json(party);
     } catch (error) {
       res.status(400).json({ error: "Invalid request" });
@@ -100,6 +101,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(party);
     } catch (error) {
       res.status(400).json({ error: "Failed to add challenge" });
+    }
+  });
+
+  app.post("/api/party/:id/challenge-count", async (req, res) => {
+    try {
+      const party = await storage.incrementChallengeCount(req.params.id);
+      res.json(party);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to increment challenge count" });
     }
   });
 

@@ -5,7 +5,7 @@ export interface IStorage {
   setPremiumState(isPremium: boolean): Promise<PremiumState>;
   
   // Game party management
-  createGameParty(players: Player[]): Promise<GameParty>;
+  createGameParty(players: Player[], targetChallenges?: number): Promise<GameParty>;
   getGameParty(id: string): Promise<GameParty | null>;
   updateGameParty(id: string, updates: Partial<GameParty>): Promise<GameParty>;
   deleteGameParty(id: string): Promise<void>;
@@ -13,6 +13,7 @@ export interface IStorage {
   // Player management within a party
   updatePlayerDrinks(partyId: string, playerId: string, drinksCount: number): Promise<GameParty>;
   addChallengeToPlayer(partyId: string, playerId: string, challenge: string): Promise<GameParty>;
+  incrementChallengeCount(partyId: string): Promise<GameParty>;
   markBonusUsed(partyId: string): Promise<GameParty>;
 }
 
@@ -34,13 +35,15 @@ export class MemStorage implements IStorage {
     return this.premiumState;
   }
 
-  async createGameParty(players: Player[]): Promise<GameParty> {
+  async createGameParty(players: Player[], targetChallenges?: number): Promise<GameParty> {
     const id = `party_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     const party: GameParty = {
       id,
       players,
       bonusUsed: false,
       currentPlayerIndex: 0,
+      targetChallenges,
+      challengesCompletedCount: 0,
       createdAt: new Date(),
     };
     this.gameParties.set(id, party);
@@ -93,6 +96,17 @@ export class MemStorage implements IStorage {
     }
     
     party.players[playerIndex].challengesCompleted.push(challenge);
+    this.gameParties.set(partyId, party);
+    return party;
+  }
+
+  async incrementChallengeCount(partyId: string): Promise<GameParty> {
+    const party = this.gameParties.get(partyId);
+    if (!party) {
+      throw new Error(`Game party ${partyId} not found`);
+    }
+    
+    party.challengesCompletedCount += 1;
     this.gameParties.set(partyId, party);
     return party;
   }

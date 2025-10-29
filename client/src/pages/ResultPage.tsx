@@ -36,6 +36,9 @@ export default function ResultPage() {
     mutationFn: async (playerIds: string[]) => {
       if (!party) return;
       
+      // Incrémenter le compteur de défis au niveau de la partie (une seule fois)
+      await apiRequest("POST", `/api/party/${partyId}/challenge-count`, {});
+      
       const promises = playerIds.map(async (playerId) => {
         const player = party.players.find(p => p.id === playerId);
         if (!player) return;
@@ -117,6 +120,12 @@ export default function ResultPage() {
       newSelected.add(playerId);
     }
     setSelectedPlayers(newSelected);
+  };
+
+  const selectAllPlayers = () => {
+    if (!party) return;
+    const allPlayerIds = new Set(party.players.map(p => p.id));
+    setSelectedPlayers(allPlayerIds);
   };
 
   const handleConfirmDrinks = () => {
@@ -235,6 +244,17 @@ export default function ResultPage() {
                   <Beer className="w-5 h-5 text-orange-600" />
                   Qui a bu ?
                 </h3>
+                
+                <Button
+                  onClick={selectAllPlayers}
+                  data-testid="button-select-all"
+                  variant="secondary"
+                  className="w-full mb-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-semibold hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                >
+                  <Users className="w-4 h-4 mr-2" />
+                  Tout le monde
+                </Button>
+
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {party.players.map((player) => (
                     <Button
@@ -242,13 +262,16 @@ export default function ResultPage() {
                       onClick={() => togglePlayerSelection(player.id)}
                       data-testid={`button-select-player-${player.id}`}
                       variant={selectedPlayers.has(player.id) ? "default" : "outline"}
-                      className={`w-full hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                      className={`w-full flex flex-col items-center justify-center h-auto py-3 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
                         selectedPlayers.has(player.id)
                           ? "bg-orange-500 text-white"
                           : ""
                       }`}
                     >
-                      {player.name}
+                      <span className="font-semibold">{player.name}</span>
+                      <span className="text-xs opacity-80">
+                        {player.drinksCount} 🍺
+                      </span>
                     </Button>
                   ))}
                 </div>

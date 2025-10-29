@@ -20,6 +20,8 @@ export interface GameParty {
   players: Player[];
   bonusUsed: boolean;
   currentPlayerIndex: number;
+  targetChallenges?: number;
+  challengesCompletedCount: number;
   createdAt: Date;
 }
 
@@ -303,6 +305,8 @@ export const gamePartySchema = z.object({
   players: z.array(playerSchema),
   bonusUsed: z.boolean().default(false),
   currentPlayerIndex: z.number().min(0).default(0),
+  targetChallenges: z.number().min(1).optional(),
+  challengesCompletedCount: z.number().min(0).default(0),
   createdAt: z.date().default(() => new Date()),
 });
 
