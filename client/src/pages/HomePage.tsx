@@ -1,9 +1,17 @@
 import { useLocation } from "wouter";
 import { Beer, Users, Heart, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { challenges } from "@shared/schema";
 
 export default function HomePage() {
   const [, setLocation] = useLocation();
+
+  const modeCounts = {
+    friends: challenges.friends.length,
+    family: challenges.family.length,
+    couple: challenges.couple.length,
+    custom: "200+",
+  };
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
@@ -26,40 +34,60 @@ export default function HomePage() {
             onClick={() => setLocation("/wheel/friends")}
             data-testid="button-mode-friends"
             size="lg"
-            className="w-full bg-white text-orange-600 font-bold text-xl md:text-2xl rounded-2xl shadow-lg"
+            className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1"
           >
-            <Beer className="w-7 h-7 mr-3" />
-            <span>Apéro entre amis</span>
+            <div className="flex items-center gap-3">
+              <Beer className="w-7 h-7" />
+              <span className="text-xl md:text-2xl">Apéro entre amis</span>
+            </div>
+            <span className="text-sm text-orange-500 font-normal" data-testid="text-count-friends">
+              {modeCounts.friends} défis
+            </span>
           </Button>
 
           <Button
             onClick={() => setLocation("/wheel/family")}
             data-testid="button-mode-family"
             size="lg"
-            className="w-full bg-white text-orange-600 font-bold text-xl md:text-2xl rounded-2xl shadow-lg"
+            className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1"
           >
-            <Users className="w-7 h-7 mr-3" />
-            <span>Famille</span>
+            <div className="flex items-center gap-3">
+              <Users className="w-7 h-7" />
+              <span className="text-xl md:text-2xl">Famille</span>
+            </div>
+            <span className="text-sm text-orange-500 font-normal" data-testid="text-count-family">
+              {modeCounts.family} défis
+            </span>
           </Button>
 
           <Button
             onClick={() => setLocation("/wheel/couple")}
             data-testid="button-mode-couple"
             size="lg"
-            className="w-full bg-white text-orange-600 font-bold text-xl md:text-2xl rounded-2xl shadow-lg"
+            className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1"
           >
-            <Heart className="w-7 h-7 mr-3" />
-            <span>Couple</span>
+            <div className="flex items-center gap-3">
+              <Heart className="w-7 h-7" />
+              <span className="text-xl md:text-2xl">Couple</span>
+            </div>
+            <span className="text-sm text-orange-500 font-normal" data-testid="text-count-couple">
+              {modeCounts.couple} défis
+            </span>
           </Button>
 
           <Button
             onClick={() => setLocation("/premium")}
             data-testid="button-mode-custom"
             size="lg"
-            className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold text-xl md:text-2xl rounded-2xl shadow-lg"
+            className="w-full h-auto py-6 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold rounded-2xl shadow-lg flex-col gap-1"
           >
-            <Lock className="w-7 h-7 mr-3" />
-            <span>Personnalisé (Premium)</span>
+            <div className="flex items-center gap-3">
+              <Lock className="w-7 h-7" />
+              <span className="text-xl md:text-2xl">Personnalisé (Premium)</span>
+            </div>
+            <span className="text-sm text-white/90 font-normal" data-testid="text-count-custom">
+              {modeCounts.custom} défis
+            </span>
           </Button>
         </div>
       </div>
