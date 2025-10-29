@@ -1,19 +1,69 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
-import { Home, RotateCcw, Share2, Beer, Users, Heart, Sparkles } from "lucide-react";
-import { type GameMode } from "@shared/schema";
+import { Home, RotateCcw, Share2, Beer, Users, Heart, Sparkles, Zap } from "lucide-react";
+import { type GameMode, type GameParty } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function ResultPage() {
   const [, params] = useRoute("/result/:mode/:challenge");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(new Set());
 
   const mode = params?.mode as GameMode;
   const challenge = params?.challenge ? decodeURIComponent(params.challenge) : "";
+  
+  const searchParams = new URLSearchParams(window.location.search);
+  const partyId = searchParams.get('partyId');
+  const isBonus = searchParams.get('bonus') === 'true';
+
+  const { data: party } = useQuery<GameParty>({
+    queryKey: ['/api/party', partyId],
+    enabled: !!partyId,
+    queryFn: async () => {
+      const res = await fetch(`/api/party/${partyId}`);
+      if (!res.ok) throw new Error('Party not found');
+      return res.json();
+    },
+  });
+
+  const addDrinksMutation = useMutation({
+    mutationFn: async (playerIds: string[]) => {
+      if (!party) return;
+      
+      const promises = playerIds.map(async (playerId) => {
+        const player = party.players.find(p => p.id === playerId);
+        if (!player) return;
+        
+        // Ajouter une gorgée
+        const drinksRes = await apiRequest("POST", `/api/party/${partyId}/player/${playerId}/drinks`, {
+          drinksCount: player.drinksCount + 1,
+        });
+        
+        // Enregistrer le défi dans l'historique
+        const challengeRes = await apiRequest("POST", `/api/party/${partyId}/player/${playerId}/challenge`, {
+          challenge: challenge,
+        });
+        
+        return Promise.all([drinksRes.json(), challengeRes.json()]);
+      });
+
+      await Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/party', partyId] });
+      toast({
+        title: "Gorgées ajoutées !",
+        description: `${selectedPlayers.size} joueur${selectedPlayers.size > 1 ? 's ont' : ' a'} bu !`,
+      });
+      setSelectedPlayers(new Set());
+    },
+  });
 
   useEffect(() => {
     if (!mode || !challenge) {
@@ -59,6 +109,28 @@ export default function ResultPage() {
     });
   };
 
+  const togglePlayerSelection = (playerId: string) => {
+    const newSelected = new Set(selectedPlayers);
+    if (newSelected.has(playerId)) {
+      newSelected.delete(playerId);
+    } else {
+      newSelected.add(playerId);
+    }
+    setSelectedPlayers(newSelected);
+  };
+
+  const handleConfirmDrinks = () => {
+    if (selectedPlayers.size === 0) {
+      toast({
+        title: "Sélection vide",
+        description: "Sélectionne au moins un joueur",
+        variant: "destructive",
+      });
+      return;
+    }
+    addDrinksMutation.mutate(Array.from(selectedPlayers));
+  };
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -82,6 +154,8 @@ export default function ResultPage() {
     },
   };
 
+  const backUrl = partyId ? `/wheel/custom?partyId=${partyId}` : `/wheel/${mode}`;
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -100,6 +174,19 @@ export default function ResultPage() {
           <Card className="rounded-3xl shadow-2xl mb-8" data-testid="card-challenge-result">
             <CardContent className="p-8 md:p-12">
               <div className="text-center mb-6">
+                {isBonus && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1, rotate: 360 }}
+                    transition={{ duration: 0.5 }}
+                    className="mb-4"
+                  >
+                    <div className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-amber-500 text-white px-4 py-2 rounded-full font-bold">
+                      <Zap className="w-5 h-5" />
+                      BONUS SPÉCIAL
+                    </div>
+                  </motion.div>
+                )}
                 <motion.div
                   className="flex justify-center mb-4"
                   initial={{ scale: 0, rotate: -180 }}
@@ -119,7 +206,7 @@ export default function ResultPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.5 }}
                 >
-                  Ton défi :
+                  {isBonus ? "Ton bonus :" : "Ton défi :"}
                 </motion.h2>
                 <motion.p
                   className="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"
@@ -135,6 +222,50 @@ export default function ResultPage() {
           </Card>
         </motion.div>
 
+        {party && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
+            className="mb-6"
+          >
+            <Card className="bg-white/95 backdrop-blur-sm">
+              <CardContent className="p-4">
+                <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                  <Beer className="w-5 h-5 text-orange-600" />
+                  Qui a bu ?
+                </h3>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  {party.players.map((player) => (
+                    <Button
+                      key={player.id}
+                      onClick={() => togglePlayerSelection(player.id)}
+                      data-testid={`button-select-player-${player.id}`}
+                      variant={selectedPlayers.has(player.id) ? "default" : "outline"}
+                      className={`w-full hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
+                        selectedPlayers.has(player.id)
+                          ? "bg-orange-500 text-white"
+                          : ""
+                      }`}
+                    >
+                      {player.name}
+                    </Button>
+                  ))}
+                </div>
+                <Button
+                  onClick={handleConfirmDrinks}
+                  data-testid="button-confirm-drinks"
+                  disabled={selectedPlayers.size === 0 || addDrinksMutation.isPending}
+                  className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                >
+                  <Beer className="w-4 h-4 mr-2" />
+                  Valider ({selectedPlayers.size})
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
         <motion.div
           className="flex flex-col gap-4 max-w-sm mx-auto"
           initial="hidden"
@@ -143,7 +274,7 @@ export default function ResultPage() {
         >
           <motion.div variants={buttonVariants}>
             <Button
-              onClick={() => setLocation(`/wheel/${mode}`)}
+              onClick={() => setLocation(backUrl)}
               data-testid="button-spin-again"
               size="lg"
               className="w-full bg-white text-orange-600 font-bold text-lg rounded-xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
