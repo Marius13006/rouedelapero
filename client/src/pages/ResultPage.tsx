@@ -65,6 +65,10 @@ export default function ResultPage() {
         description: `${selectedPlayers.size} joueur${selectedPlayers.size > 1 ? 's ont' : ' a'} bu !`,
       });
       setSelectedPlayers(new Set());
+      
+      // Rediriger vers la roue pour continuer à jouer
+      const backUrl = partyId ? `/wheel/custom?partyId=${partyId}` : `/wheel/${mode}`;
+      setTimeout(() => setLocation(backUrl), 800);
     },
   });
 

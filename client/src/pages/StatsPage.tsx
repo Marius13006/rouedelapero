@@ -84,7 +84,7 @@ export default function StatsPage() {
   };
 
   const totalDrinks = party.players.reduce((sum, player) => sum + player.drinksCount, 0);
-  const totalChallenges = party.players.reduce((sum, player) => sum + player.challengesCompleted.length, 0);
+  const totalChallenges = party.challengesCompletedCount;
   const topDrinker = party.players.reduce((prev, current) => 
     current.drinksCount > prev.drinksCount ? current : prev
   );
