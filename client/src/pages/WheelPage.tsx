@@ -107,6 +107,7 @@ export default function WheelPage() {
               style={{
                 transform: `rotate(${rotation}deg)`,
                 transition: isSpinning ? 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)' : 'none',
+                mixBlendMode: 'multiply',
               }}
             />
           </div>
