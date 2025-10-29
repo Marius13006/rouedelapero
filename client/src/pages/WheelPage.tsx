@@ -4,7 +4,7 @@ import { ArrowLeft, RotateCw } from "lucide-react";
 import { challenges, type GameMode, type PremiumState } from "@shared/schema";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import wheelImage from "@assets/generated_images/Transparent_festive_spinning_wheel_d3802c0c.png";
+import wheelImage from "@assets/generated_images/Festive_colorful_spinning_wheel_534690da.png";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
