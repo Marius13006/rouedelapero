@@ -7,6 +7,7 @@ import HomePage from "@/pages/HomePage";
 import WheelPage from "@/pages/WheelPage";
 import ResultPage from "@/pages/ResultPage";
 import PremiumPage from "@/pages/PremiumPage";
+import PartySetupPage from "@/pages/PartySetupPage";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/wheel/:mode" component={WheelPage} />
       <Route path="/result/:mode/:challenge" component={ResultPage} />
       <Route path="/premium" component={PremiumPage} />
+      <Route path="/party-setup" component={PartySetupPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,15 +1,28 @@
-import { type PremiumState } from "@shared/schema";
+import { type PremiumState, type GameParty, type Player } from "@shared/schema";
 
 export interface IStorage {
   getPremiumState(): Promise<PremiumState>;
   setPremiumState(isPremium: boolean): Promise<PremiumState>;
+  
+  // Game party management
+  createGameParty(players: Player[]): Promise<GameParty>;
+  getGameParty(id: string): Promise<GameParty | null>;
+  updateGameParty(id: string, updates: Partial<GameParty>): Promise<GameParty>;
+  deleteGameParty(id: string): Promise<void>;
+  
+  // Player management within a party
+  updatePlayerDrinks(partyId: string, playerId: string, drinksCount: number): Promise<GameParty>;
+  addChallengeToPlayer(partyId: string, playerId: string, challenge: string): Promise<GameParty>;
+  markBonusUsed(partyId: string): Promise<GameParty>;
 }
 
 export class MemStorage implements IStorage {
   private premiumState: PremiumState;
+  private gameParties: Map<string, GameParty>;
 
   constructor() {
     this.premiumState = { isPremium: false };
+    this.gameParties = new Map();
   }
 
   async getPremiumState(): Promise<PremiumState> {
@@ -19,6 +32,80 @@ export class MemStorage implements IStorage {
   async setPremiumState(isPremium: boolean): Promise<PremiumState> {
     this.premiumState = { isPremium };
     return this.premiumState;
+  }
+
+  async createGameParty(players: Player[]): Promise<GameParty> {
+    const id = `party_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const party: GameParty = {
+      id,
+      players,
+      bonusUsed: false,
+      currentPlayerIndex: 0,
+      createdAt: new Date(),
+    };
+    this.gameParties.set(id, party);
+    return party;
+  }
+
+  async getGameParty(id: string): Promise<GameParty | null> {
+    return this.gameParties.get(id) || null;
+  }
+
+  async updateGameParty(id: string, updates: Partial<GameParty>): Promise<GameParty> {
+    const party = this.gameParties.get(id);
+    if (!party) {
+      throw new Error(`Game party ${id} not found`);
+    }
+    const updated = { ...party, ...updates };
+    this.gameParties.set(id, updated);
+    return updated;
+  }
+
+  async deleteGameParty(id: string): Promise<void> {
+    this.gameParties.delete(id);
+  }
+
+  async updatePlayerDrinks(partyId: string, playerId: string, drinksCount: number): Promise<GameParty> {
+    const party = this.gameParties.get(partyId);
+    if (!party) {
+      throw new Error(`Game party ${partyId} not found`);
+    }
+    
+    const playerIndex = party.players.findIndex(p => p.id === playerId);
+    if (playerIndex === -1) {
+      throw new Error(`Player ${playerId} not found in party`);
+    }
+    
+    party.players[playerIndex].drinksCount = drinksCount;
+    this.gameParties.set(partyId, party);
+    return party;
+  }
+
+  async addChallengeToPlayer(partyId: string, playerId: string, challenge: string): Promise<GameParty> {
+    const party = this.gameParties.get(partyId);
+    if (!party) {
+      throw new Error(`Game party ${partyId} not found`);
+    }
+    
+    const playerIndex = party.players.findIndex(p => p.id === playerId);
+    if (playerIndex === -1) {
+      throw new Error(`Player ${playerId} not found in party`);
+    }
+    
+    party.players[playerIndex].challengesCompleted.push(challenge);
+    this.gameParties.set(partyId, party);
+    return party;
+  }
+
+  async markBonusUsed(partyId: string): Promise<GameParty> {
+    const party = this.gameParties.get(partyId);
+    if (!party) {
+      throw new Error(`Game party ${partyId} not found`);
+    }
+    
+    party.bonusUsed = true;
+    this.gameParties.set(partyId, party);
+    return party;
   }
 }
 

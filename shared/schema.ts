@@ -1,11 +1,37 @@
 import { z } from "zod";
 
 export type GameMode = 'friends' | 'family' | 'couple' | 'custom';
+export type BonusType = 'double' | 'exchange';
 
 export interface Challenge {
   text: string;
   mode: GameMode;
 }
+
+export interface Player {
+  id: string;
+  name: string;
+  drinksCount: number;
+  challengesCompleted: string[];
+}
+
+export interface GameParty {
+  id: string;
+  players: Player[];
+  bonusUsed: boolean;
+  currentPlayerIndex: number;
+  createdAt: Date;
+}
+
+export interface BonusChallenge {
+  type: BonusType;
+  description: string;
+}
+
+export const bonusChallenges: BonusChallenge[] = [
+  { type: 'double', description: 'Double gage ! Fais ton défi ET celui du prochain joueur !' },
+  { type: 'exchange', description: 'Échange ton défi avec un joueur de ton choix !' },
+];
 
 export const challenges: Record<GameMode, Challenge[]> = {
   friends: [
@@ -45,11 +71,212 @@ export const challenges: Record<GameMode, Challenge[]> = {
     { text: "Racontez comment vous vous êtes rencontrés", mode: 'couple' },
   ],
   custom: [
-    { text: "Défi personnalisé - À toi de jouer !", mode: 'custom' },
-    { text: "Invente ton propre défi !", mode: 'custom' },
-    { text: "Crée un challenge unique !", mode: 'custom' },
-    { text: "Sois créatif et surprends tout le monde !", mode: 'custom' },
-    { text: "Ton imagination est la seule limite !", mode: 'custom' },
+    // 200+ défis premium variés
+    { text: "Fais 10 pompes ou bois 2 gorgées", mode: 'custom' },
+    { text: "Appelle quelqu'un et dis-lui que tu l'aimes", mode: 'custom' },
+    { text: "Raconte ton crush secret d'enfance", mode: 'custom' },
+    { text: "Montre la dernière photo de ta galerie", mode: 'custom' },
+    { text: "Imite un animal, les autres devinent", mode: 'custom' },
+    { text: "Bois une gorgée avec le coude de ton voisin", mode: 'custom' },
+    { text: "Invente un cocktail avec ce qui est sur la table", mode: 'custom' },
+    { text: "Raconte ta pire note à l'école", mode: 'custom' },
+    { text: "Fais un battle de danse avec quelqu'un", mode: 'custom' },
+    { text: "Parle avec un accent pendant 3 tours", mode: 'custom' },
+    { text: "Échange ton verre avec celui d'un autre joueur", mode: 'custom' },
+    { text: "Fais le poirier ou distribue 3 gorgées", mode: 'custom' },
+    { text: "Raconte ton rêve le plus bizarre", mode: 'custom' },
+    { text: "Imite une célébrité, les autres devinent", mode: 'custom' },
+    { text: "Bois en faisant le moonwalk", mode: 'custom' },
+    { text: "Fais un rap de 30 secondes sur la soirée", mode: 'custom' },
+    { text: "Montre ton talent caché", mode: 'custom' },
+    { text: "Raconte un mensonge, les autres votent", mode: 'custom' },
+    { text: "Fais 20 jumping jacks ou bois 2 gorgées", mode: 'custom' },
+    { text: "Appelle ta mère et dis-lui bonjour", mode: 'custom' },
+    { text: "Raconte ta pire rupture amoureuse", mode: 'custom' },
+    { text: "Imite le dernier film que tu as vu", mode: 'custom' },
+    { text: "Bois ton verre avec la main gauche (ou droite si gaucher)", mode: 'custom' },
+    { text: "Fais deviner une chanson en la fredonnant", mode: 'custom' },
+    { text: "Raconte ton plus gros fou rire", mode: 'custom' },
+    { text: "Fais 5 burpees ou distribue 4 gorgées", mode: 'custom' },
+    { text: "Montre ta conversation la plus drôle sur WhatsApp", mode: 'custom' },
+    { text: "Imite un prof que tu as eu", mode: 'custom' },
+    { text: "Bois en position planche", mode: 'custom' },
+    { text: "Invente une histoire avec 3 mots donnés par les autres", mode: 'custom' },
+    { text: "Raconte ta pire honte", mode: 'custom' },
+    { text: "Fais un selfie de groupe ridicule", mode: 'custom' },
+    { text: "Parle comme un pirate pendant 2 tours", mode: 'custom' },
+    { text: "Échange de vêtement avec quelqu'un", mode: 'custom' },
+    { text: "Fais une déclaration d'amour au frigo", mode: 'custom' },
+    { text: "Raconte le dernier compliment qu'on t'a fait", mode: 'custom' },
+    { text: "Imite quelqu'un de la table, les autres devinent", mode: 'custom' },
+    { text: "Bois les yeux bandés", mode: 'custom' },
+    { text: "Fais un concours de grimaces", mode: 'custom' },
+    { text: "Raconte ton pire date Tinder", mode: 'custom' },
+    { text: "Montre ta playlist Spotify la plus embarrassante", mode: 'custom' },
+    { text: "Imite ton boss ou ton prof", mode: 'custom' },
+    { text: "Bois en faisant la roue (ou essaie)", mode: 'custom' },
+    { text: "Invente un nouveau mot et fais-le adopter", mode: 'custom' },
+    { text: "Raconte une théorie du complot que tu as", mode: 'custom' },
+    { text: "Fais 30 secondes de beatbox", mode: 'custom' },
+    { text: "Montre ton dernier message envoyé", mode: 'custom' },
+    { text: "Imite un YouTubeur célèbre", mode: 'custom' },
+    { text: "Bois en dansant la macarena", mode: 'custom' },
+    { text: "Raconte ton surnom d'enfance embarrassant", mode: 'custom' },
+    { text: "Fais un discours politique de 1 minute", mode: 'custom' },
+    { text: "Distribue des gorgées selon l'âge (plus vieux = plus de gorgées)", mode: 'custom' },
+    { text: "Appelle quelqu'un et chante-lui joyeux anniversaire", mode: 'custom' },
+    { text: "Raconte ton pire achat impulsif", mode: 'custom' },
+    { text: "Imite un dessin animé", mode: 'custom' },
+    { text: "Bois avec les pieds sur la table", mode: 'custom' },
+    { text: "Fais un concours de qui tient le plus longtemps sans rire", mode: 'custom' },
+    { text: "Raconte ton pire moment à l'école", mode: 'custom' },
+    { text: "Montre ta recherche Google la plus récente", mode: 'custom' },
+    { text: "Imite un instrument de musique", mode: 'custom' },
+    { text: "Bois en faisant l'arbre droit", mode: 'custom' },
+    { text: "Invente une pub pour un objet de la pièce", mode: 'custom' },
+    { text: "Raconte le dernier film qui t'a fait pleurer", mode: 'custom' },
+    { text: "Fais 15 squats ou bois 3 gorgées", mode: 'custom' },
+    { text: "Montre ta photo de profil la plus vieille", mode: 'custom' },
+    { text: "Imite quelqu'un qui dort", mode: 'custom' },
+    { text: "Bois en position lotus", mode: 'custom' },
+    { text: "Raconte une superstition que tu as", mode: 'custom' },
+    { text: "Fais un tour de magie (même raté)", mode: 'custom' },
+    { text: "Distribue des gorgées selon la couleur des vêtements", mode: 'custom' },
+    { text: "Appelle un contact au hasard et demande l'heure", mode: 'custom' },
+    { text: "Raconte ton plus gros mensonge à tes parents", mode: 'custom' },
+    { text: "Imite un bébé qui pleure", mode: 'custom' },
+    { text: "Bois en comptant à rebours de 10", mode: 'custom' },
+    { text: "Fais deviner un métier en mimant", mode: 'custom' },
+    { text: "Raconte ce qui te fait le plus peur", mode: 'custom' },
+    { text: "Montre tes 3 derniers emojis utilisés et explique pourquoi", mode: 'custom' },
+    { text: "Imite un cri d'animal sauvage", mode: 'custom' },
+    { text: "Bois avec ton nez bouché", mode: 'custom' },
+    { text: "Invente une légende sur quelqu'un de la table", mode: 'custom' },
+    { text: "Raconte ton premier souvenir", mode: 'custom' },
+    { text: "Fais 25 jumping jacks ou distribue 5 gorgées", mode: 'custom' },
+    { text: "Montre le fond d'écran de ton téléphone", mode: 'custom' },
+    { text: "Imite quelqu'un qui se réveille", mode: 'custom' },
+    { text: "Bois debout sur une jambe", mode: 'custom' },
+    { text: "Raconte ton pire cadeau reçu", mode: 'custom' },
+    { text: "Fais un battle de pierre-feuille-ciseaux, le perdant boit", mode: 'custom' },
+    { text: "Distribue des gorgées selon la longueur des cheveux", mode: 'custom' },
+    { text: "Appelle un ami et demande un conseil absurde", mode: 'custom' },
+    { text: "Raconte pourquoi tu détestes un aliment", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait du sport", mode: 'custom' },
+    { text: "Bois en fermant les yeux et en tournant sur toi-même", mode: 'custom' },
+    { text: "Fais deviner un pays en décrivant un cliché", mode: 'custom' },
+    { text: "Raconte ta pire coupe de cheveux", mode: 'custom' },
+    { text: "Montre ton dernier achat en ligne", mode: 'custom' },
+    { text: "Imite quelqu'un qui danse mal", mode: 'custom' },
+    { text: "Bois en position grenouille", mode: 'custom' },
+    { text: "Invente un slogan pour la soirée", mode: 'custom' },
+    { text: "Raconte le dernier compliment que tu as fait", mode: 'custom' },
+    { text: "Fais 10 abdos ou bois 2 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon le mois de naissance", mode: 'custom' },
+    { text: "Appelle quelqu'un et fais-lui une blague", mode: 'custom' },
+    { text: "Raconte ton pire fail en public", mode: 'custom' },
+    { text: "Imite un robot", mode: 'custom' },
+    { text: "Bois en marchant en crabe", mode: 'custom' },
+    { text: "Fais un défilé de mode avec ce que tu portes", mode: 'custom' },
+    { text: "Raconte ce que tu ferais avec 1 million d'euros", mode: 'custom' },
+    { text: "Montre ta note la plus récente sur ton téléphone", mode: 'custom' },
+    { text: "Imite quelqu'un qui conduit", mode: 'custom' },
+    { text: "Bois en faisant semblant d'être un roi/reine", mode: 'custom' },
+    { text: "Invente une danse et fais-la adopter au groupe", mode: 'custom' },
+    { text: "Raconte ton rêve de carrière d'enfant", mode: 'custom' },
+    { text: "Fais 20 mountain climbers ou distribue 4 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon la pointure", mode: 'custom' },
+    { text: "Appelle ta meilleure amie et dis-lui un secret", mode: 'custom' },
+    { text: "Raconte la dernière fois que tu as menti", mode: 'custom' },
+    { text: "Imite quelqu'un qui chante sous la douche", mode: 'custom' },
+    { text: "Bois en position superman", mode: 'custom' },
+    { text: "Fais deviner une série TV en une phrase", mode: 'custom' },
+    { text: "Raconte ton plus beau voyage", mode: 'custom' },
+    { text: "Montre ton application la plus utilisée", mode: 'custom' },
+    { text: "Imite quelqu'un qui a peur", mode: 'custom' },
+    { text: "Bois en mode slow motion", mode: 'custom' },
+    { text: "Invente une règle absurde pour les 3 prochains tours", mode: 'custom' },
+    { text: "Raconte ce qui te rend vraiment heureux", mode: 'custom' },
+    { text: "Fais 15 fentes ou bois 3 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon la première lettre du prénom", mode: 'custom' },
+    { text: "Appelle quelqu'un et raconte une histoire inventée", mode: 'custom' },
+    { text: "Raconte ton pire moment gênant en amour", mode: 'custom' },
+    { text: "Imite quelqu'un qui se maquille", mode: 'custom' },
+    { text: "Bois en position statue", mode: 'custom' },
+    { text: "Fais un concours de celui qui fait le meilleur cri", mode: 'custom' },
+    { text: "Raconte ce que tu voudrais dire à ton toi du passé", mode: 'custom' },
+    { text: "Montre ton historique YouTube récent", mode: 'custom' },
+    { text: "Imite quelqu'un en colère", mode: 'custom' },
+    { text: "Bois en faisant des grimaces", mode: 'custom' },
+    { text: "Invente un poème sur quelqu'un de la table", mode: 'custom' },
+    { text: "Raconte un moment où tu as eu très peur", mode: 'custom' },
+    { text: "Fais 30 secondes de planche ou distribue 6 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon le signe astrologique", mode: 'custom' },
+    { text: "Appelle un restaurant et demande s'ils livrent des pizzas (même si c'est pas une pizzeria)", mode: 'custom' },
+    { text: "Raconte ton plus gros moment de solitude", mode: 'custom' },
+    { text: "Imite quelqu'un qui médite", mode: 'custom' },
+    { text: "Bois en position yoga (choisis ta pose)", mode: 'custom' },
+    { text: "Fais deviner un livre en une phrase", mode: 'custom' },
+    { text: "Raconte ce que tu admirais le plus étant enfant", mode: 'custom' },
+    { text: "Montre ta story Instagram la plus récente", mode: 'custom' },
+    { text: "Imite un chef cuisinier", mode: 'custom' },
+    { text: "Bois en mode accéléré", mode: 'custom' },
+    { text: "Invente une chanson de 30 secondes sur la soirée", mode: 'custom' },
+    { text: "Raconte ton cauchemar récurrent", mode: 'custom' },
+    { text: "Fais 10 triceps dips ou bois 2 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon la couleur des yeux", mode: 'custom' },
+    { text: "Appelle quelqu'un et parle uniquement en questions", mode: 'custom' },
+    { text: "Raconte la chose la plus bizarre que tu aies mangée", mode: 'custom' },
+    { text: "Imite quelqu'un qui dort debout", mode: 'custom' },
+    { text: "Bois en tenant ton nez", mode: 'custom' },
+    { text: "Fais un battle de regards, le premier qui rit boit", mode: 'custom' },
+    { text: "Raconte ce qui te rend nostalgique", mode: 'custom' },
+    { text: "Montre ta playlist de musique honteuse", mode: 'custom' },
+    { text: "Imite un zombie", mode: 'custom' },
+    { text: "Bois en position chevalier servant", mode: 'custom' },
+    { text: "Invente un nouveau cocktail et nomme-le", mode: 'custom' },
+    { text: "Raconte ton moment le plus embarrassant au travail/école", mode: 'custom' },
+    { text: "Fais 20 high knees ou distribue 4 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon la taille", mode: 'custom' },
+    { text: "Appelle un ami et demande-lui de t'inventer un défi", mode: 'custom' },
+    { text: "Raconte quelque chose que personne ne sait sur toi", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait un tiktok", mode: 'custom' },
+    { text: "Bois en position cowboy", mode: 'custom' },
+    { text: "Fais deviner un personnage historique", mode: 'custom' },
+    { text: "Raconte ton plus beau compliment reçu", mode: 'custom' },
+    { text: "Montre ton meme préféré du moment", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait du karaoké", mode: 'custom' },
+    { text: "Bois en faisant le salut militaire", mode: 'custom' },
+    { text: "Invente une histoire d'horreur courte", mode: 'custom' },
+    { text: "Raconte ce que tu ferais lors de ton dernier jour sur Terre", mode: 'custom' },
+    { text: "Fais 15 air squats ou bois 3 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon le nombre de frères et sœurs", mode: 'custom' },
+    { text: "Appelle quelqu'un et dis-lui que tu as gagné au loto", mode: 'custom' },
+    { text: "Raconte ton pire choix vestimentaire", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait du shopping", mode: 'custom' },
+    { text: "Bois en position sphinx", mode: 'custom' },
+    { text: "Fais un blind test en fredonnant (les autres devinent)", mode: 'custom' },
+    { text: "Raconte la dernière fois que tu as pleuré de rire", mode: 'custom' },
+    { text: "Montre ton selfie le plus récent", mode: 'custom' },
+    { text: "Imite un super-héros", mode: 'custom' },
+    { text: "Bois comme si c'était un shot", mode: 'custom' },
+    { text: "Invente un challenge pour le prochain tour", mode: 'custom' },
+    { text: "Raconte ton plus gros regret (léger)", mode: 'custom' },
+    { text: "Fais 10 sauts étoile ou distribue 2 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon qui porte des bijoux", mode: 'custom' },
+    { text: "Appelle ta banque et demande ton solde (pour rire)", mode: 'custom' },
+    { text: "Raconte ce qui te fait le plus rire", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait un live Instagram", mode: 'custom' },
+    { text: "Bois en mode champion olympique", mode: 'custom' },
+    { text: "Fais deviner une ville uniquement avec des gestes", mode: 'custom' },
+    { text: "Raconte ton souvenir le plus ancien", mode: 'custom' },
+    { text: "Montre ton dernier like sur Instagram", mode: 'custom' },
+    { text: "Imite quelqu'un qui fait un discours", mode: 'custom' },
+    { text: "Bois en chantant l'hymne national", mode: 'custom' },
+    { text: "Invente une nouvelle règle du jeu", mode: 'custom' },
+    { text: "Raconte ce que tu veux accomplir cette année", mode: 'custom' },
+    { text: "Fais 20 Russian twists ou bois 4 gorgées", mode: 'custom' },
+    { text: "Distribue des gorgées selon qui a un tatouage", mode: 'custom' },
   ],
 };
 
@@ -62,3 +289,22 @@ export const premiumStateSchema = z.object({
 });
 
 export type InsertPremiumState = z.infer<typeof premiumStateSchema>;
+
+// Schemas pour la gestion des parties
+export const playerSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Le nom ne peut pas être vide"),
+  drinksCount: z.number().min(0).default(0),
+  challengesCompleted: z.array(z.string()).default([]),
+});
+
+export const gamePartySchema = z.object({
+  id: z.string(),
+  players: z.array(playerSchema),
+  bonusUsed: z.boolean().default(false),
+  currentPlayerIndex: z.number().min(0).default(0),
+  createdAt: z.date().default(() => new Date()),
+});
+
+export type InsertPlayer = z.infer<typeof playerSchema>;
+export type InsertGameParty = z.infer<typeof gamePartySchema>;

@@ -1,0 +1,273 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Crown, Plus, Trash2, Users, ArrowLeft } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import type { GameParty, PremiumState } from "@shared/schema";
+
+export default function PartySetupPage() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [playerNames, setPlayerNames] = useState<string[]>(["", ""]);
+
+  // Vérifier si premium
+  const { data: premiumState } = useQuery<PremiumState>({
+    queryKey: ['/api/premium'],
+  });
+
+  // Rediriger si pas premium
+  useEffect(() => {
+    if (premiumState && !premiumState.isPremium) {
+      setLocation("/premium");
+    }
+  }, [premiumState, setLocation]);
+
+  const createPartyMutation = useMutation({
+    mutationFn: async (names: string[]) => {
+      const players = names.map((name, index) => ({
+        id: `player_${Date.now()}_${index}`,
+        name: name.trim(),
+        drinksCount: 0,
+        challengesCompleted: [],
+      }));
+
+      const res = await apiRequest("POST", "/api/party", { players });
+      return await res.json() as GameParty;
+    },
+    onSuccess: (party) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/party'] });
+      toast({
+        title: "Partie créée !",
+        description: `Prêts à jouer avec ${party.players.length} joueurs !`,
+      });
+      // Rediriger vers la roue custom avec l'ID de la partie
+      setLocation(`/wheel/custom?partyId=${party.id}`);
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de créer la partie",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const addPlayer = () => {
+    if (playerNames.length < 10) {
+      setPlayerNames([...playerNames, ""]);
+    } else {
+      toast({
+        title: "Limite atteinte",
+        description: "Maximum 10 joueurs par partie",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const removePlayer = (index: number) => {
+    if (playerNames.length > 2) {
+      setPlayerNames(playerNames.filter((_, i) => i !== index));
+    } else {
+      toast({
+        title: "Minimum requis",
+        description: "Il faut au moins 2 joueurs",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const updatePlayerName = (index: number, name: string) => {
+    const newNames = [...playerNames];
+    newNames[index] = name;
+    setPlayerNames(newNames);
+  };
+
+  const handleStartParty = () => {
+    const validNames = playerNames.filter(name => name.trim() !== "");
+    
+    if (validNames.length < 2) {
+      toast({
+        title: "Erreur",
+        description: "Il faut au moins 2 joueurs pour commencer",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Vérifier les doublons
+    const uniqueNames = new Set(validNames.map(n => n.trim().toLowerCase()));
+    if (uniqueNames.size !== validNames.length) {
+      toast({
+        title: "Erreur",
+        description: "Chaque joueur doit avoir un nom unique",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createPartyMutation.mutate(validNames);
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 },
+  };
+
+  if (!premiumState?.isPremium) {
+    return null; // Ou un loader
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="min-h-screen bg-gradient-to-br from-orange-500 via-red-500 to-pink-600 p-4 md:p-8"
+    >
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <Button
+          onClick={() => setLocation("/")}
+          data-testid="button-back-setup"
+          variant="ghost"
+          size="icon"
+          className="absolute top-4 left-4 bg-white/20 text-white rounded-xl hover:bg-white/30 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+        >
+          <ArrowLeft className="w-6 h-6" />
+        </Button>
+      </motion.div>
+
+      <div className="max-w-2xl mx-auto pt-16">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
+        >
+          <motion.div
+            animate={{ rotate: [0, 10, -10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+            className="inline-block mb-4"
+          >
+            <Crown className="w-16 h-16 text-yellow-300" />
+          </motion.div>
+          <h1 className="text-4xl md:text-5xl font-black text-white mb-2 font-quicksand">
+            Créer une Partie Premium
+          </h1>
+          <p className="text-white/90 text-lg">
+            Ajoutez les joueurs et préparez-vous pour l'apéro !
+          </p>
+        </motion.div>
+
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="space-y-4"
+        >
+          <Card className="p-6 bg-white/95 backdrop-blur-sm">
+            <div className="flex items-center gap-2 mb-6">
+              <Users className="w-5 h-5 text-orange-600" />
+              <h2 className="text-xl font-bold text-gray-900">
+                Joueurs ({playerNames.length})
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {playerNames.map((name, index) => (
+                <motion.div
+                  key={index}
+                  variants={itemVariants}
+                  className="flex gap-2"
+                >
+                  <Input
+                    type="text"
+                    placeholder={`Joueur ${index + 1}`}
+                    value={name}
+                    onChange={(e) => updatePlayerName(index, e.target.value)}
+                    data-testid={`input-player-${index}`}
+                    className="flex-1"
+                    maxLength={20}
+                  />
+                  <Button
+                    onClick={() => removePlayer(index)}
+                    data-testid={`button-remove-player-${index}`}
+                    variant="ghost"
+                    size="icon"
+                    disabled={playerNames.length <= 2}
+                    className="hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                  >
+                    <Trash2 className="w-5 h-5 text-red-500" />
+                  </Button>
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div variants={itemVariants} className="mt-4">
+              <Button
+                onClick={addPlayer}
+                data-testid="button-add-player"
+                variant="outline"
+                className="w-full border-2 border-dashed border-orange-300 hover:border-orange-500 hover:bg-orange-50 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                disabled={playerNames.length >= 10}
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                Ajouter un joueur
+              </Button>
+            </motion.div>
+          </Card>
+
+          <motion.div variants={itemVariants}>
+            <Button
+              onClick={handleStartParty}
+              data-testid="button-start-party"
+              disabled={createPartyMutation.isPending}
+              className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white text-xl font-bold py-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+            >
+              {createPartyMutation.isPending ? (
+                "Création..."
+              ) : (
+                <>
+                  <Crown className="w-6 h-6 mr-2" />
+                  Commencer la Partie
+                </>
+              )}
+            </Button>
+          </motion.div>
+
+          <motion.div variants={itemVariants}>
+            <Card className="p-4 bg-white/90 backdrop-blur-sm">
+              <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <Crown className="w-4 h-4 text-yellow-600" />
+                Avantages Premium
+              </h3>
+              <ul className="text-sm text-gray-700 space-y-1">
+                <li>• 200+ défis exclusifs</li>
+                <li>• Roue bonus spéciale (1x par partie)</li>
+                <li>• Statistiques des gorgées par joueur</li>
+                <li>• Historique des défis</li>
+              </ul>
+            </Card>
+          </motion.div>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}

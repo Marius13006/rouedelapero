@@ -25,11 +25,11 @@ export default function PremiumPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/premium"] });
       toast({
         title: "Premium débloqué !",
-        description: "Tu peux maintenant créer tes propres défis personnalisés !",
+        description: "Tu peux maintenant profiter de 200+ défis exclusifs !",
       });
       
       setTimeout(() => {
-        setLocation("/wheel/custom");
+        setLocation("/party-setup");
       }, 1500);
     },
     onError: () => {

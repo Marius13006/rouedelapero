@@ -1,11 +1,16 @@
 import { useLocation } from "wouter";
-import { Beer, Users, Heart, Lock } from "lucide-react";
+import { Beer, Users, Heart, Lock, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { challenges } from "@shared/schema";
+import { challenges, type PremiumState } from "@shared/schema";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 
 export default function HomePage() {
   const [, setLocation] = useLocation();
+  
+  const { data: premiumState } = useQuery<PremiumState>({
+    queryKey: ['/api/premium'],
+  });
 
   const modeCounts = {
     friends: challenges.friends.length,
@@ -129,13 +134,13 @@ export default function HomePage() {
 
           <motion.div variants={itemVariants}>
             <Button
-              onClick={() => setLocation("/premium")}
+              onClick={() => setLocation(premiumState?.isPremium ? "/party-setup" : "/premium")}
               data-testid="button-mode-custom"
               size="lg"
               className="w-full h-auto py-6 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold rounded-2xl shadow-lg flex-col gap-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
               <div className="flex items-center gap-3">
-                <Lock className="w-7 h-7" />
+                {premiumState?.isPremium ? <Crown className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
                 <span className="text-xl md:text-2xl">Personnalisé (Premium)</span>
               </div>
               <span className="text-sm text-white/90 font-normal" data-testid="text-count-custom">
