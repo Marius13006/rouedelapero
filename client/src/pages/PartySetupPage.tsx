@@ -9,10 +9,12 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { GameParty, PremiumState } from "@shared/schema";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function PartySetupPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [playerNames, setPlayerNames] = useState<string[]>(["", ""]);
   const [targetChallenges, setTargetChallenges] = useState<number | undefined>(undefined);
   const [customTarget, setCustomTarget] = useState<string>("");
@@ -47,16 +49,16 @@ export default function PartySetupPage() {
     onSuccess: (party) => {
       queryClient.invalidateQueries({ queryKey: ['/api/party'] });
       toast({
-        title: "Partie créée !",
-        description: `Prêts à jouer avec ${party.players.length} joueurs !`,
+        title: "Party created!",
+        description: `${party.players.length} ${t.wheel.players}`,
       });
       // Rediriger vers la roue custom avec l'ID de la partie
       setLocation(`/wheel/custom?partyId=${party.id}`);
     },
     onError: () => {
       toast({
-        title: "Erreur",
-        description: "Impossible de créer la partie",
+        title: "Error",
+        description: "Failed to create party",
         variant: "destructive",
       });
     },
@@ -67,8 +69,8 @@ export default function PartySetupPage() {
       setPlayerNames([...playerNames, ""]);
     } else {
       toast({
-        title: "Limite atteinte",
-        description: "Maximum 10 joueurs par partie",
+        title: "Limit reached",
+        description: t.partySetup.maxPlayers,
         variant: "destructive",
       });
     }
@@ -79,8 +81,8 @@ export default function PartySetupPage() {
       setPlayerNames(playerNames.filter((_, i) => i !== index));
     } else {
       toast({
-        title: "Minimum requis",
-        description: "Il faut au moins 2 joueurs",
+        title: "Minimum required",
+        description: t.partySetup.minPlayers,
         variant: "destructive",
       });
     }
@@ -97,8 +99,8 @@ export default function PartySetupPage() {
     
     if (validNames.length < 2) {
       toast({
-        title: "Erreur",
-        description: "Il faut au moins 2 joueurs pour commencer",
+        title: "Error",
+        description: t.partySetup.errors.minPlayers,
         variant: "destructive",
       });
       return;
@@ -108,8 +110,8 @@ export default function PartySetupPage() {
     const uniqueNames = new Set(validNames.map(n => n.trim().toLowerCase()));
     if (uniqueNames.size !== validNames.length) {
       toast({
-        title: "Erreur",
-        description: "Chaque joueur doit avoir un nom unique",
+        title: "Error",
+        description: t.partySetup.errors.uniqueNames,
         variant: "destructive",
       });
       return;
@@ -177,10 +179,10 @@ export default function PartySetupPage() {
             <Crown className="w-16 h-16 text-yellow-300" />
           </motion.div>
           <h1 className="text-4xl md:text-5xl font-black text-white mb-2 font-quicksand">
-            Créer une Partie Premium
+            {t.partySetup.title}
           </h1>
           <p className="text-white/90 text-lg">
-            Ajoutez les joueurs et préparez-vous pour l'apéro !
+            {t.partySetup.subtitle}
           </p>
         </motion.div>
 
@@ -194,7 +196,7 @@ export default function PartySetupPage() {
             <div className="flex items-center gap-2 mb-6">
               <Users className="w-5 h-5 text-orange-600" />
               <h2 className="text-xl font-bold text-gray-900">
-                Joueurs ({playerNames.length})
+                {t.partySetup.playersSection} ({playerNames.length})
               </h2>
             </div>
 
@@ -207,7 +209,7 @@ export default function PartySetupPage() {
                 >
                   <Input
                     type="text"
-                    placeholder={`Joueur ${index + 1}`}
+                    placeholder={`${t.partySetup.playersSection} ${index + 1}`}
                     value={name}
                     onChange={(e) => updatePlayerName(index, e.target.value)}
                     data-testid={`input-player-${index}`}
@@ -237,7 +239,7 @@ export default function PartySetupPage() {
                 disabled={playerNames.length >= 10}
               >
                 <Plus className="w-5 h-5 mr-2" />
-                Ajouter un joueur
+                {t.partySetup.addPlayer}
               </Button>
             </motion.div>
           </Card>
@@ -246,11 +248,11 @@ export default function PartySetupPage() {
             <div className="flex items-center gap-2 mb-4">
               <Target className="w-5 h-5 text-orange-600" />
               <h2 className="text-xl font-bold text-gray-900">
-                Nombre de défis
+                {t.partySetup.targetSection}
               </h2>
             </div>
             <p className="text-sm text-gray-600 mb-4">
-              Choisis combien de défis vous voulez faire (optionnel)
+              {t.partySetup.targetDescription}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button
@@ -264,7 +266,7 @@ export default function PartySetupPage() {
                   targetChallenges === 10 ? "bg-orange-500" : ""
                 }`}
               >
-                10 défis
+                10 {t.wheel.progress}
               </Button>
               <Button
                 onClick={() => {
@@ -277,12 +279,12 @@ export default function PartySetupPage() {
                   targetChallenges === 20 ? "bg-orange-500" : ""
                 }`}
               >
-                20 défis
+                20 {t.wheel.progress}
               </Button>
               <div className="relative">
                 <Input
                   type="number"
-                  placeholder="Nombre personnalisé"
+                  placeholder={t.partySetup.customPlaceholder}
                   value={customTarget}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -308,7 +310,7 @@ export default function PartySetupPage() {
                   targetChallenges === undefined ? "bg-orange-500" : ""
                 }`}
               >
-                Illimité
+                {t.partySetup.unlimited}
               </Button>
             </div>
           </Card>
@@ -321,11 +323,11 @@ export default function PartySetupPage() {
               className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white text-xl font-bold py-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
               {createPartyMutation.isPending ? (
-                "Création..."
+                t.common.loading
               ) : (
                 <>
                   <Crown className="w-6 h-6 mr-2" />
-                  Commencer la Partie
+                  {t.partySetup.startButton}
                 </>
               )}
             </Button>
@@ -335,13 +337,13 @@ export default function PartySetupPage() {
             <Card className="p-4 bg-white/90 backdrop-blur-sm">
               <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <Crown className="w-4 h-4 text-yellow-600" />
-                Avantages Premium
+                {t.partySetup.premiumAdvantages}
               </h3>
               <ul className="text-sm text-gray-700 space-y-1">
-                <li>• 200+ défis exclusifs</li>
-                <li>• Roue bonus spéciale (1x par partie)</li>
-                <li>• Statistiques des gorgées par joueur</li>
-                <li>• Historique des défis</li>
+                <li>• {t.premium.features.challenges}</li>
+                <li>• {t.premium.features.bonusWheel}</li>
+                <li>• {t.premium.features.stats}</li>
+                <li>• {t.premium.features.history}</li>
               </ul>
             </Card>
           </motion.div>

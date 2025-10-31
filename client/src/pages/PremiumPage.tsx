@@ -7,10 +7,12 @@ import { type PremiumState } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function PremiumPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const { data: premiumState, isLoading } = useQuery<PremiumState>({
     queryKey: ["/api/premium"],
@@ -24,8 +26,8 @@ export default function PremiumPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/premium"] });
       toast({
-        title: "Premium débloqué !",
-        description: "Tu peux maintenant profiter de 200+ défis exclusifs !",
+        title: t.premium.unlockButton,
+        description: t.premium.features.challenges,
       });
       
       setTimeout(() => {
@@ -34,8 +36,8 @@ export default function PremiumPage() {
     },
     onError: () => {
       toast({
-        title: "Erreur",
-        description: "Une erreur est survenue. Réessaie plus tard.",
+        title: "Error",
+        description: "An error occurred. Please try again later.",
         variant: "destructive",
       });
     },
@@ -50,7 +52,7 @@ export default function PremiumPage() {
       <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
         <div className="text-center">
           <RotateCw className="w-16 h-16 text-white animate-spin mx-auto mb-4" />
-          <p className="text-xl text-white/90" data-testid="text-loading-premium">Chargement...</p>
+          <p className="text-xl text-white/90" data-testid="text-loading-premium">{t.common.loading}</p>
         </div>
       </div>
     );
@@ -78,7 +80,7 @@ export default function PremiumPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            Premium activé !
+            {t.premium.unlockButton}!
           </motion.h2>
           <motion.p
             className="text-xl text-white/90"
@@ -87,7 +89,7 @@ export default function PremiumPage() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
           >
-            Redirection en cours...
+            {t.common.loading}
           </motion.p>
         </div>
       </motion.div>
@@ -154,10 +156,10 @@ export default function PremiumPage() {
             <Crown className="w-16 h-16 text-white mx-auto mb-4" data-testid="icon-premium-crown" />
           </motion.div>
           <h1 className="text-4xl md:text-5xl font-extrabold text-white mb-3 drop-shadow-lg" data-testid="text-premium-title">
-            Premium
+            {t.premium.title}
           </h1>
           <p className="text-lg text-white/90" data-testid="text-premium-subtitle">
-            Débloque tous les avantages !
+            {t.premium.subtitle}
           </p>
         </motion.div>
 
@@ -176,10 +178,10 @@ export default function PremiumPage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-gray-800 mb-1">
-                      Défis personnalisés
+                      {t.premium.features.challenges}
                     </h3>
                     <p className="text-gray-600">
-                      Crée tes propres défis uniques et surprends tes amis !
+                      {t.premium.features.bonusWheel}
                     </p>
                   </div>
                 </div>
@@ -196,10 +198,10 @@ export default function PremiumPage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-gray-800 mb-1">
-                      Accès illimité
+                      {t.premium.features.stats}
                     </h3>
                     <p className="text-gray-600">
-                      Profite de tous les modes sans restrictions !
+                      {t.premium.features.history}
                     </p>
                   </div>
                 </div>
@@ -216,10 +218,10 @@ export default function PremiumPage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-gray-800 mb-1">
-                      Contenu exclusif
+                      {t.home.modes.custom}
                     </h3>
                     <p className="text-gray-600">
-                      Accède à des défis exclusifs premium !
+                      {t.premium.features.challenges}
                     </p>
                   </div>
                 </div>
@@ -241,11 +243,11 @@ export default function PremiumPage() {
             className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold text-xl rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 disabled:scale-100"
           >
             <Sparkles className="w-6 h-6 mr-3" />
-            <span data-testid="text-unlock-status">{unlockMutation.isPending ? "Débloquage..." : "Débloquer Premium"}</span>
+            <span data-testid="text-unlock-status">{unlockMutation.isPending ? t.common.loading : t.premium.unlockButton}</span>
           </Button>
 
           <p className="text-center text-white/70 text-sm mt-4" data-testid="text-demo-notice">
-            Version démo : débloquage instantané
+            Demo version
           </p>
         </motion.div>
       </div>
