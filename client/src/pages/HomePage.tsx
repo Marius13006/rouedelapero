@@ -1,12 +1,16 @@
 import { useLocation } from "wouter";
-import { Beer, Users, Heart, Lock, Crown } from "lucide-react";
+import { Beer, Users, Heart, Lock, Crown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { challenges, type PremiumState } from "@shared/schema";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { languageNames, type Language } from "@/lib/i18n";
 
 export default function HomePage() {
   const [, setLocation] = useLocation();
+  const { language, setLanguage, t } = useLanguage();
   
   const { data: premiumState } = useQuery<PremiumState>({
     queryKey: ['/api/premium'],
@@ -56,6 +60,26 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
+      <div className="absolute top-4 right-4 z-10">
+        <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
+          <SelectTrigger 
+            className="w-[180px] bg-white/90 backdrop-blur-sm border-2 border-white/50 hover:bg-white hover:scale-105 transition-all duration-200"
+            data-testid="select-language"
+          >
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4" />
+              <SelectValue />
+            </div>
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(languageNames) as Language[]).map((lang) => (
+              <SelectItem key={lang} value={lang} data-testid={`option-language-${lang}`}>
+                {languageNames[lang]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <div className="w-full max-w-md mx-auto text-center">
         <motion.div
           className="py-8"
@@ -66,12 +90,12 @@ export default function HomePage() {
           <div className="flex items-center justify-center gap-4 mb-4">
             <Beer className="w-14 h-14 text-white" />
             <h1 className="text-5xl md:text-6xl font-extrabold text-white drop-shadow-lg">
-              La Roue de l'Apéro
+              {t.home.title}
             </h1>
             <Beer className="w-14 h-14 text-white" />
           </div>
           <p className="text-xl md:text-2xl text-white/90 font-medium">
-            Choisis ton mode de jeu :
+            {t.home.subtitle}
           </p>
         </motion.div>
 
@@ -90,10 +114,10 @@ export default function HomePage() {
             >
               <div className="flex items-center gap-3">
                 <Beer className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">Apéro entre amis</span>
+                <span className="text-xl md:text-2xl">{t.home.modes.friends}</span>
               </div>
               <span className="text-sm text-orange-500 font-normal" data-testid="text-count-friends">
-                {modeCounts.friends} défis
+                {modeCounts.friends} {t.wheel.progress}
               </span>
             </Button>
           </motion.div>
@@ -107,10 +131,10 @@ export default function HomePage() {
             >
               <div className="flex items-center gap-3">
                 <Users className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">Famille</span>
+                <span className="text-xl md:text-2xl">{t.home.modes.family}</span>
               </div>
               <span className="text-sm text-orange-500 font-normal" data-testid="text-count-family">
-                {modeCounts.family} défis
+                {modeCounts.family} {t.wheel.progress}
               </span>
             </Button>
           </motion.div>
@@ -124,10 +148,10 @@ export default function HomePage() {
             >
               <div className="flex items-center gap-3">
                 <Heart className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">Couple</span>
+                <span className="text-xl md:text-2xl">{t.home.modes.couple}</span>
               </div>
               <span className="text-sm text-orange-500 font-normal" data-testid="text-count-couple">
-                {modeCounts.couple} défis
+                {modeCounts.couple} {t.wheel.progress}
               </span>
             </Button>
           </motion.div>
@@ -141,10 +165,10 @@ export default function HomePage() {
             >
               <div className="flex items-center gap-3">
                 {premiumState?.isPremium ? <Crown className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
-                <span className="text-xl md:text-2xl">Personnalisé (Premium)</span>
+                <span className="text-xl md:text-2xl">{t.home.modes.custom}</span>
               </div>
               <span className="text-sm text-white/90 font-normal" data-testid="text-count-custom">
-                {modeCounts.custom} défis
+                {modeCounts.custom} {t.wheel.progress}
               </span>
             </Button>
           </motion.div>
