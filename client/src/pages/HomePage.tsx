@@ -1,7 +1,12 @@
 import { useLocation } from "wouter";
-import { Beer, Users, Heart, Lock, Crown, Globe } from "lucide-react";
+import { Beer, Users, Heart, Lock, Crown, Globe, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { challenges, type PremiumState } from "@shared/schema";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -60,23 +65,33 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-        <Globe className="w-4 h-4 text-white" />
-        <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
-          <SelectTrigger 
-            className="w-[150px] bg-white/90 backdrop-blur-sm border-2 border-white/50 hover:bg-white hover:scale-105 transition-all duration-200"
-            data-testid="select-language"
-          >
-            <SelectValue placeholder="Français" />
-          </SelectTrigger>
-          <SelectContent>
+      <div className="absolute top-4 right-4 z-10">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="default"
+              className="bg-white/90 backdrop-blur-sm border-2 border-white/50 hover:bg-white"
+              data-testid="select-language"
+            >
+              <Globe className="w-4 h-4 mr-2" />
+              {languageNames[language]}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-[180px]">
             {(Object.keys(languageNames) as Language[]).map((lang) => (
-              <SelectItem key={lang} value={lang} data-testid={`option-language-${lang}`}>
+              <DropdownMenuItem
+                key={lang}
+                onClick={() => setLanguage(lang)}
+                data-testid={`option-language-${lang}`}
+                className="cursor-pointer"
+              >
+                <Check className={`w-4 h-4 mr-2 ${language === lang ? 'opacity-100' : 'opacity-0'}`} />
                 {languageNames[lang]}
-              </SelectItem>
+              </DropdownMenuItem>
             ))}
-          </SelectContent>
-        </Select>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <div className="w-full max-w-md mx-auto text-center">
         <motion.div
