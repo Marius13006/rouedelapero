@@ -67,6 +67,12 @@ export interface Translations {
   // Result Page
   result: {
     title: string;
+    yourChallenge: string;
+    yourBonus: string;
+    whoDrank: string;
+    everyone: string;
+    validate: string;
+    bonusSpecial: string;
     selectPlayers: string;
     everyoneButton: string;
     confirmButton: string;
@@ -163,6 +169,12 @@ export const translations: Record<Language, Translations> = {
     },
     result: {
       title: 'Défi',
+      yourChallenge: 'Ton défi :',
+      yourBonus: 'Ton bonus :',
+      whoDrank: 'Qui a bu ?',
+      everyone: 'Tout le monde',
+      validate: 'Valider',
+      bonusSpecial: 'BONUS SPÉCIAL',
       selectPlayers: 'Qui a bu ?',
       everyoneButton: 'Tout le monde',
       confirmButton: 'Valider',
@@ -256,6 +268,12 @@ export const translations: Record<Language, Translations> = {
     },
     result: {
       title: 'Challenge',
+      yourChallenge: 'Your challenge:',
+      yourBonus: 'Your bonus:',
+      whoDrank: 'Who drank?',
+      everyone: 'Everyone',
+      validate: 'Validate',
+      bonusSpecial: 'SPECIAL BONUS',
       selectPlayers: 'Who drank?',
       everyoneButton: 'Everyone',
       confirmButton: 'Confirm',
@@ -349,6 +367,12 @@ export const translations: Record<Language, Translations> = {
     },
     result: {
       title: 'Desafío',
+      yourChallenge: 'Tu desafío:',
+      yourBonus: 'Tu bonus:',
+      whoDrank: '¿Quién bebió?',
+      everyone: 'Todos',
+      validate: 'Validar',
+      bonusSpecial: 'BONUS ESPECIAL',
       selectPlayers: '¿Quién bebió?',
       everyoneButton: 'Todos',
       confirmButton: 'Confirmar',
@@ -442,6 +466,12 @@ export const translations: Record<Language, Translations> = {
     },
     result: {
       title: 'Herausforderung',
+      yourChallenge: 'Deine Herausforderung:',
+      yourBonus: 'Dein Bonus:',
+      whoDrank: 'Wer hat getrunken?',
+      everyone: 'Alle',
+      validate: 'Bestätigen',
+      bonusSpecial: 'SPEZIELLER BONUS',
       selectPlayers: 'Wer hat getrunken?',
       everyoneButton: 'Alle',
       confirmButton: 'Bestätigen',

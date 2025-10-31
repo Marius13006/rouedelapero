@@ -9,16 +9,18 @@ import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getChallengeText } from "@/lib/challenges-i18n";
 
 export default function ResultPage() {
   const [, params] = useRoute("/result/:mode/:challenge");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(new Set());
 
   const mode = params?.mode as GameMode;
-  const challenge = params?.challenge ? decodeURIComponent(params.challenge) : "";
+  const challengeId = params?.challenge ? decodeURIComponent(params.challenge) : "";
+  const challengeText = getChallengeText(challengeId, language);
   
   const searchParams = new URLSearchParams(window.location.search);
   const partyId = searchParams.get('partyId');
@@ -52,7 +54,7 @@ export default function ResultPage() {
         
         // Enregistrer le défi dans l'historique
         const challengeRes = await apiRequest("POST", `/api/party/${partyId}/player/${playerId}/challenge`, {
-          challenge: challenge,
+          challenge: challengeText,
         });
         
         return Promise.all([drinksRes.json(), challengeRes.json()]);
@@ -75,12 +77,12 @@ export default function ResultPage() {
   });
 
   useEffect(() => {
-    if (!mode || !challenge) {
+    if (!mode || !challengeId) {
       setLocation("/");
     }
-  }, [mode, challenge, setLocation]);
+  }, [mode, challengeId, setLocation]);
 
-  if (!mode || !challenge) {
+  if (!mode || !challengeId) {
     return null;
   }
 
@@ -92,7 +94,7 @@ export default function ResultPage() {
   };
 
   const handleShare = async () => {
-    const shareText = `${t.home.title} : ${challenge}`;
+    const shareText = `${t.home.title} : ${challengeText}`;
     
     if (navigator.share) {
       try {
@@ -198,7 +200,7 @@ export default function ResultPage() {
                   >
                     <div className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-amber-500 text-white px-4 py-2 rounded-full font-bold">
                       <Zap className="w-5 h-5" />
-                      BONUS SPÉCIAL
+                      {t.result.bonusSpecial}
                     </div>
                   </motion.div>
                 )}
@@ -221,7 +223,7 @@ export default function ResultPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.5 }}
                 >
-                  {isBonus ? "Ton bonus :" : "Ton défi :"}
+                  {isBonus ? t.result.yourBonus : t.result.yourChallenge}
                 </motion.h2>
                 <motion.p
                   className="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"
@@ -230,7 +232,7 @@ export default function ResultPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, delay: 0.7 }}
                 >
-                  {challenge}
+                  {challengeText}
                 </motion.p>
               </div>
             </CardContent>
@@ -248,7 +250,7 @@ export default function ResultPage() {
               <CardContent className="p-4">
                 <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
                   <Beer className="w-5 h-5 text-orange-600" />
-                  Qui a bu ?
+                  {t.result.whoDrank}
                 </h3>
                 
                 <Button
@@ -258,7 +260,7 @@ export default function ResultPage() {
                   className="w-full mb-3 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-semibold hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                 >
                   <Users className="w-4 h-4 mr-2" />
-                  Tout le monde
+                  {t.result.everyone}
                 </Button>
 
                 <div className="grid grid-cols-2 gap-2 mb-3">
@@ -288,7 +290,7 @@ export default function ResultPage() {
                   className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                 >
                   <Beer className="w-4 h-4 mr-2" />
-                  Valider ({selectedPlayers.size})
+                  {t.result.validate} ({selectedPlayers.size})
                 </Button>
               </CardContent>
             </Card>
@@ -309,7 +311,7 @@ export default function ResultPage() {
               className="w-full bg-white text-orange-600 font-bold text-lg rounded-xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
               <RotateCcw className="w-5 h-5 mr-2" />
-              <span>Refaire tourner</span>
+              <span>{t.result.spinAgain}</span>
             </Button>
           </motion.div>
 
@@ -321,7 +323,7 @@ export default function ResultPage() {
               className="w-full bg-white/90 text-orange-600 font-semibold text-lg rounded-xl shadow-md hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
               <Home className="w-5 h-5 mr-2" />
-              <span>Accueil</span>
+              <span>{t.result.homeButton}</span>
             </Button>
           </motion.div>
 
@@ -333,7 +335,7 @@ export default function ResultPage() {
               className="w-full bg-white/90 text-orange-600 font-semibold text-lg rounded-xl shadow-md hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
               <Share2 className="w-5 h-5 mr-2" />
-              <span>Partager</span>
+              <span>{t.result.shareButton}</span>
             </Button>
           </motion.div>
         </motion.div>

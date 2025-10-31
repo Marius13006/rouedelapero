@@ -9,6 +9,7 @@ import wheelImage from "@assets/generated_images/Festive_colorful_spinning_wheel
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getChallengeText } from "@/lib/challenges-i18n";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
@@ -102,8 +103,8 @@ export default function WheelPage() {
     setTimeout(() => {
       setIsSpinning(false);
       const redirectUrl = partyId 
-        ? `/result/${mode}/${encodeURIComponent(randomChallenge.text)}?partyId=${partyId}`
-        : `/result/${mode}/${encodeURIComponent(randomChallenge.text)}`;
+        ? `/result/${mode}/${encodeURIComponent(randomChallenge.id)}?partyId=${partyId}`
+        : `/result/${mode}/${encodeURIComponent(randomChallenge.id)}`;
       setLocation(redirectUrl);
     }, 4500);
   };
@@ -128,8 +129,8 @@ export default function WheelPage() {
     setTimeout(() => {
       setIsSpinning(false);
       const redirectUrl = partyId 
-        ? `/result/${mode}/${encodeURIComponent(randomBonus.description)}?partyId=${partyId}&bonus=true`
-        : `/result/${mode}/${encodeURIComponent(randomBonus.description)}`;
+        ? `/result/${mode}/${encodeURIComponent(randomBonus.id)}?partyId=${partyId}&bonus=true`
+        : `/result/${mode}/${encodeURIComponent(randomBonus.id)}`;
       setLocation(redirectUrl);
     }, 4500);
   };
