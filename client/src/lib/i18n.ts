@@ -5,6 +5,7 @@ export interface Translations {
   common: {
     back: string;
     loading: string;
+    error: string;
   };
   // Home Page
   home: {
@@ -67,6 +68,7 @@ export interface Translations {
     backToWheel: string;
     homeButton: string;
     shareButton: string;
+    share: string;
     spinAgain: string;
     errors: {
       noSelection: string;
@@ -82,6 +84,7 @@ export interface Translations {
   // Stats Page
   stats: {
     title: string;
+    noParty: string;
     totalDrinks: string;
     totalChallenges: string;
     champion: string;
@@ -97,6 +100,7 @@ export const translations: Record<Language, Translations> = {
     common: {
       back: 'Retour',
       loading: 'Chargement...',
+      error: 'Erreur',
     },
     home: {
       title: 'La Roue de l\'Apéro',
@@ -154,6 +158,7 @@ export const translations: Record<Language, Translations> = {
       backToWheel: 'Retour à la roue',
       homeButton: 'Accueil',
       shareButton: 'Partager',
+      share: 'Copié !',
       spinAgain: 'Relancer',
       errors: {
         noSelection: 'Sélection vide',
@@ -168,6 +173,7 @@ export const translations: Record<Language, Translations> = {
     },
     stats: {
       title: 'Statistiques de la Partie',
+      noParty: 'Aucune partie en cours',
       totalDrinks: 'Gorgées totales',
       totalChallenges: 'Défis complétés',
       champion: 'Champion',
@@ -181,6 +187,7 @@ export const translations: Record<Language, Translations> = {
     common: {
       back: 'Back',
       loading: 'Loading...',
+      error: 'Error',
     },
     home: {
       title: 'The Party Wheel',
@@ -238,6 +245,7 @@ export const translations: Record<Language, Translations> = {
       backToWheel: 'Back to wheel',
       homeButton: 'Home',
       shareButton: 'Share',
+      share: 'Copied!',
       spinAgain: 'Spin again',
       errors: {
         noSelection: 'No selection',
@@ -252,6 +260,7 @@ export const translations: Record<Language, Translations> = {
     },
     stats: {
       title: 'Party Statistics',
+      noParty: 'No active party',
       totalDrinks: 'Total drinks',
       totalChallenges: 'Completed challenges',
       champion: 'Champion',
@@ -265,6 +274,7 @@ export const translations: Record<Language, Translations> = {
     common: {
       back: 'Volver',
       loading: 'Cargando...',
+      error: 'Error',
     },
     home: {
       title: 'La Ruleta del Aperitivo',
@@ -322,6 +332,7 @@ export const translations: Record<Language, Translations> = {
       backToWheel: 'Volver a la ruleta',
       homeButton: 'Inicio',
       shareButton: 'Compartir',
+      share: '¡Copiado!',
       spinAgain: 'Girar de nuevo',
       errors: {
         noSelection: 'Sin selección',
@@ -336,6 +347,7 @@ export const translations: Record<Language, Translations> = {
     },
     stats: {
       title: 'Estadísticas de la Fiesta',
+      noParty: 'No hay fiesta activa',
       totalDrinks: 'Bebidas totales',
       totalChallenges: 'Desafíos completados',
       champion: 'Campeón',
@@ -349,6 +361,7 @@ export const translations: Record<Language, Translations> = {
     common: {
       back: 'Zurück',
       loading: 'Lädt...',
+      error: 'Fehler',
     },
     home: {
       title: 'Das Party-Rad',
@@ -406,6 +419,7 @@ export const translations: Record<Language, Translations> = {
       backToWheel: 'Zurück zum Rad',
       homeButton: 'Startseite',
       shareButton: 'Teilen',
+      share: 'Kopiert!',
       spinAgain: 'Nochmal drehen',
       errors: {
         noSelection: 'Keine Auswahl',
@@ -420,6 +434,7 @@ export const translations: Record<Language, Translations> = {
     },
     stats: {
       title: 'Party-Statistiken',
+      noParty: 'Keine aktive Party',
       totalDrinks: 'Getränke gesamt',
       totalChallenges: 'Abgeschlossene Herausforderungen',
       champion: 'Champion',

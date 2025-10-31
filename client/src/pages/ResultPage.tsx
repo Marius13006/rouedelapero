@@ -63,7 +63,7 @@ export default function ResultPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/party', partyId] });
       toast({
-        title: t.result.drinksAdded,
+        title: t.result.success.drinksAdded,
         description: `${selectedPlayers.size} ${t.wheel.players}`,
       });
       setSelectedPlayers(new Set());
