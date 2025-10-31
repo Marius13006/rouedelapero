@@ -36,8 +36,8 @@ export default function PremiumPage() {
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "An error occurred. Please try again later.",
+        title: t.common.error,
+        description: t.common.error,
         variant: "destructive",
       });
     },

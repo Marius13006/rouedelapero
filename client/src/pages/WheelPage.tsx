@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import wheelImage from "@assets/generated_images/Festive_colorful_spinning_wheel_534690da.png";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
@@ -16,6 +17,7 @@ export default function WheelPage() {
   const [rotation, setRotation] = useState(0);
   const [showBonusWheel, setShowBonusWheel] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const mode = params?.mode as GameMode;
   
@@ -69,7 +71,7 @@ export default function WheelPage() {
       <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
         <div className="text-center">
           <RotateCw className="w-16 h-16 text-white animate-spin mx-auto mb-4" />
-          <p className="text-xl text-white/90" data-testid="text-loading">Vérification...</p>
+          <p className="text-xl text-white/90" data-testid="text-loading">{t.common.loading}</p>
         </div>
       </div>
     );

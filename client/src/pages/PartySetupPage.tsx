@@ -49,7 +49,7 @@ export default function PartySetupPage() {
     onSuccess: (party) => {
       queryClient.invalidateQueries({ queryKey: ['/api/party'] });
       toast({
-        title: "Party created!",
+        title: t.partySetup.startButton,
         description: `${party.players.length} ${t.wheel.players}`,
       });
       // Rediriger vers la roue custom avec l'ID de la partie
@@ -57,8 +57,8 @@ export default function PartySetupPage() {
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to create party",
+        title: t.common.error,
+        description: t.common.error,
         variant: "destructive",
       });
     },
@@ -69,7 +69,7 @@ export default function PartySetupPage() {
       setPlayerNames([...playerNames, ""]);
     } else {
       toast({
-        title: "Limit reached",
+        title: t.common.error,
         description: t.partySetup.maxPlayers,
         variant: "destructive",
       });
@@ -81,7 +81,7 @@ export default function PartySetupPage() {
       setPlayerNames(playerNames.filter((_, i) => i !== index));
     } else {
       toast({
-        title: "Minimum required",
+        title: t.common.error,
         description: t.partySetup.minPlayers,
         variant: "destructive",
       });
@@ -99,7 +99,7 @@ export default function PartySetupPage() {
     
     if (validNames.length < 2) {
       toast({
-        title: "Error",
+        title: t.common.error,
         description: t.partySetup.errors.minPlayers,
         variant: "destructive",
       });
@@ -110,7 +110,7 @@ export default function PartySetupPage() {
     const uniqueNames = new Set(validNames.map(n => n.trim().toLowerCase()));
     if (uniqueNames.size !== validNames.length) {
       toast({
-        title: "Error",
+        title: t.common.error,
         description: t.partySetup.errors.uniqueNames,
         variant: "destructive",
       });

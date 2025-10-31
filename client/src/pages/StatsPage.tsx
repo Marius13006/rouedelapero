@@ -7,10 +7,12 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import type { GameParty } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function StatsPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
   
   const searchParams = new URLSearchParams(window.location.search);
   const partyId = searchParams.get('partyId');
@@ -37,8 +39,8 @@ export default function StatsPage() {
     },
     onError: () => {
       toast({
-        title: "Erreur",
-        description: "Impossible de mettre à jour les gorgées",
+        title: t.common.error,
+        description: t.common.error,
         variant: "destructive",
       });
     },
@@ -48,7 +50,7 @@ export default function StatsPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
         <div className="text-center">
-          <p className="text-xl text-white/90">Aucune partie en cours</p>
+          <p className="text-xl text-white/90">{t.stats.noParty}</p>
           <Button
             onClick={() => setLocation("/")}
             className="mt-4"
@@ -66,7 +68,7 @@ export default function StatsPage() {
       <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
         <div className="text-center">
           <Crown className="w-16 h-16 text-white animate-pulse mx-auto mb-4" />
-          <p className="text-xl text-white/90" data-testid="text-loading-stats">Chargement...</p>
+          <p className="text-xl text-white/90" data-testid="text-loading-stats">{t.common.loading}</p>
         </div>
       </div>
     );

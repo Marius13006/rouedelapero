@@ -11,6 +11,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
+    if (typeof window === 'undefined') return 'fr';
     const stored = localStorage.getItem('language');
     return (stored as Language) || 'fr';
   });

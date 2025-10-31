@@ -8,11 +8,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function ResultPage() {
   const [, params] = useRoute("/result/:mode/:challenge");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [selectedPlayers, setSelectedPlayers] = useState<Set<string>>(new Set());
 
   const mode = params?.mode as GameMode;
@@ -61,8 +63,8 @@ export default function ResultPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/party', partyId] });
       toast({
-        title: "Gorgées ajoutées !",
-        description: `${selectedPlayers.size} joueur${selectedPlayers.size > 1 ? 's ont' : ' a'} bu !`,
+        title: t.result.drinksAdded,
+        description: `${selectedPlayers.size} ${t.wheel.players}`,
       });
       setSelectedPlayers(new Set());
       
@@ -111,8 +113,8 @@ export default function ResultPage() {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({
-      title: "Copié !",
-      description: "Le défi a été copié dans le presse-papier.",
+      title: t.result.share,
+      description: t.result.share,
     });
   };
 
@@ -135,8 +137,8 @@ export default function ResultPage() {
   const handleConfirmDrinks = () => {
     if (selectedPlayers.size === 0) {
       toast({
-        title: "Sélection vide",
-        description: "Sélectionne au moins un joueur",
+        title: t.common.error,
+        description: t.result.selectPlayers,
         variant: "destructive",
       });
       return;
