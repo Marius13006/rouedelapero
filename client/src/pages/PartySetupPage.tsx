@@ -15,6 +15,7 @@ export default function PartySetupPage() {
   const { toast } = useToast();
   const [playerNames, setPlayerNames] = useState<string[]>(["", ""]);
   const [targetChallenges, setTargetChallenges] = useState<number | undefined>(undefined);
+  const [customTarget, setCustomTarget] = useState<string>("");
 
   // Vérifier si premium
   const { data: premiumState } = useQuery<PremiumState>({
@@ -253,7 +254,10 @@ export default function PartySetupPage() {
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Button
-                onClick={() => setTargetChallenges(10)}
+                onClick={() => {
+                  setTargetChallenges(10);
+                  setCustomTarget("");
+                }}
                 data-testid="button-target-10"
                 variant={targetChallenges === 10 ? "default" : "outline"}
                 className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
@@ -263,7 +267,10 @@ export default function PartySetupPage() {
                 10 défis
               </Button>
               <Button
-                onClick={() => setTargetChallenges(20)}
+                onClick={() => {
+                  setTargetChallenges(20);
+                  setCustomTarget("");
+                }}
                 data-testid="button-target-20"
                 variant={targetChallenges === 20 ? "default" : "outline"}
                 className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
@@ -272,18 +279,29 @@ export default function PartySetupPage() {
               >
                 20 défis
               </Button>
+              <div className="relative">
+                <Input
+                  type="number"
+                  placeholder="Nombre personnalisé"
+                  value={customTarget}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setCustomTarget(value);
+                    if (value && parseInt(value) > 0) {
+                      setTargetChallenges(parseInt(value));
+                    }
+                  }}
+                  data-testid="input-custom-target"
+                  className="h-full text-center font-medium"
+                  min="1"
+                  max="999"
+                />
+              </div>
               <Button
-                onClick={() => setTargetChallenges(50)}
-                data-testid="button-target-50"
-                variant={targetChallenges === 50 ? "default" : "outline"}
-                className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
-                  targetChallenges === 50 ? "bg-orange-500" : ""
-                }`}
-              >
-                50 défis
-              </Button>
-              <Button
-                onClick={() => setTargetChallenges(undefined)}
+                onClick={() => {
+                  setTargetChallenges(undefined);
+                  setCustomTarget("");
+                }}
                 data-testid="button-target-unlimited"
                 variant={targetChallenges === undefined ? "default" : "outline"}
                 className={`hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 ${
