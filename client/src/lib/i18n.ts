@@ -54,10 +54,15 @@ export interface Translations {
   // Wheel Page
   wheel: {
     spinButton: string;
+    spinning: string;
     bonusButton: string;
+    bonusTitle: string;
+    bonusDescription: string;
     statsButton: string;
     progress: string;
     players: string;
+    cancel: string;
+    launch: string;
   };
   // Result Page
   result: {
@@ -92,6 +97,7 @@ export interface Translations {
     drinks: string;
     challengesCompleted: string;
     backToWheel: string;
+    bonusUsed: string;
   };
 }
 
@@ -145,10 +151,15 @@ export const translations: Record<Language, Translations> = {
     },
     wheel: {
       spinButton: 'Tourner la roue',
-      bonusButton: 'Bonus',
+      spinning: 'La roue tourne...',
+      bonusButton: 'Roue Bonus (1x)',
+      bonusTitle: 'Roue Bonus Premium',
+      bonusDescription: 'Utilise ta roue bonus unique pour obtenir un effet spécial : Double gage ou Échange de défi !',
       statsButton: 'Statistiques',
       progress: 'défis',
       players: 'joueurs',
+      cancel: 'Annuler',
+      launch: 'Lancer !',
     },
     result: {
       title: 'Défi',
@@ -181,6 +192,7 @@ export const translations: Record<Language, Translations> = {
       drinks: 'gorgées',
       challengesCompleted: 'défis complétés',
       backToWheel: 'Retour à la roue',
+      bonusUsed: '⚡ Roue Bonus utilisée pendant cette partie',
     },
   },
   en: {
@@ -232,10 +244,15 @@ export const translations: Record<Language, Translations> = {
     },
     wheel: {
       spinButton: 'Spin the wheel',
-      bonusButton: 'Bonus',
+      spinning: 'Spinning...',
+      bonusButton: 'Bonus Wheel (1x)',
+      bonusTitle: 'Premium Bonus Wheel',
+      bonusDescription: 'Use your unique bonus wheel to get a special effect: Double Challenge or Challenge Exchange!',
       statsButton: 'Statistics',
       progress: 'challenges',
       players: 'players',
+      cancel: 'Cancel',
+      launch: 'Spin!',
     },
     result: {
       title: 'Challenge',
@@ -268,6 +285,7 @@ export const translations: Record<Language, Translations> = {
       drinks: 'drinks',
       challengesCompleted: 'completed challenges',
       backToWheel: 'Back to wheel',
+      bonusUsed: '⚡ Bonus Wheel used during this party',
     },
   },
   es: {
@@ -319,10 +337,15 @@ export const translations: Record<Language, Translations> = {
     },
     wheel: {
       spinButton: 'Girar la ruleta',
-      bonusButton: 'Bonus',
+      spinning: 'Girando...',
+      bonusButton: 'Ruleta Bonus (1x)',
+      bonusTitle: 'Ruleta Bonus Premium',
+      bonusDescription: '¡Usa tu ruleta bonus única para obtener un efecto especial: Doble Desafío o Intercambio de Desafío!',
       statsButton: 'Estadísticas',
       progress: 'desafíos',
       players: 'jugadores',
+      cancel: 'Cancelar',
+      launch: '¡Girar!',
     },
     result: {
       title: 'Desafío',
@@ -355,6 +378,7 @@ export const translations: Record<Language, Translations> = {
       drinks: 'bebidas',
       challengesCompleted: 'desafíos completados',
       backToWheel: 'Volver a la ruleta',
+      bonusUsed: '⚡ Ruleta Bonus utilizada en esta fiesta',
     },
   },
   de: {
@@ -406,10 +430,15 @@ export const translations: Record<Language, Translations> = {
     },
     wheel: {
       spinButton: 'Rad drehen',
-      bonusButton: 'Bonus',
+      spinning: 'Dreht...',
+      bonusButton: 'Bonus-Rad (1x)',
+      bonusTitle: 'Premium-Bonus-Rad',
+      bonusDescription: 'Nutze dein einzigartiges Bonus-Rad für einen Spezialeffekt: Doppelte Herausforderung oder Herausforderungstausch!',
       statsButton: 'Statistiken',
       progress: 'Herausforderungen',
       players: 'Spieler',
+      cancel: 'Abbrechen',
+      launch: 'Drehen!',
     },
     result: {
       title: 'Herausforderung',
@@ -442,6 +471,7 @@ export const translations: Record<Language, Translations> = {
       drinks: 'Getränke',
       challengesCompleted: 'abgeschlossene Herausforderungen',
       backToWheel: 'Zurück zum Rad',
+      bonusUsed: '⚡ Bonus-Rad während dieser Party verwendet',
     },
   },
 };

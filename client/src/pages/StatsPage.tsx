@@ -56,7 +56,7 @@ export default function StatsPage() {
             className="mt-4"
             data-testid="button-home-error"
           >
-            Retour à l'accueil
+            {t.common.back}
           </Button>
         </div>
       </div>
@@ -143,11 +143,8 @@ export default function StatsPage() {
             <Trophy className="w-16 h-16 text-yellow-300" />
           </motion.div>
           <h1 className="text-4xl md:text-5xl font-black text-white mb-2 font-quicksand">
-            Statistiques de la Partie
+            {t.stats.title}
           </h1>
-          <p className="text-white/90 text-lg">
-            Qui mène la danse ? 🎉
-          </p>
         </motion.div>
 
         <motion.div
@@ -161,7 +158,7 @@ export default function StatsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <Target className="w-5 h-5 text-orange-600" />
-                  Résumé de la partie
+                  {t.stats.title}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -170,19 +167,19 @@ export default function StatsPage() {
                     <p className="text-3xl font-bold text-orange-600" data-testid="text-total-drinks">
                       {totalDrinks}
                     </p>
-                    <p className="text-sm text-gray-600">Gorgées totales</p>
+                    <p className="text-sm text-gray-600">{t.stats.totalDrinks}</p>
                   </div>
                   <div>
                     <p className="text-3xl font-bold text-orange-600" data-testid="text-total-challenges">
                       {totalChallenges}
                     </p>
-                    <p className="text-sm text-gray-600">Défis réalisés</p>
+                    <p className="text-sm text-gray-600">{t.stats.totalChallenges}</p>
                   </div>
                   <div>
                     <p className="text-3xl font-bold text-orange-600" data-testid="text-player-count">
                       {party.players.length}
                     </p>
-                    <p className="text-sm text-gray-600">Joueurs</p>
+                    <p className="text-sm text-gray-600">{t.wheel.players}</p>
                   </div>
                 </div>
               </CardContent>
@@ -195,12 +192,12 @@ export default function StatsPage() {
                 <CardContent className="pt-6">
                   <div className="text-center">
                     <Trophy className="w-12 h-12 mx-auto mb-2" />
-                    <h3 className="text-xl font-bold mb-1">Champion de la soirée</h3>
+                    <h3 className="text-xl font-bold mb-1">{t.stats.champion}</h3>
                     <p className="text-2xl font-black" data-testid="text-top-drinker">
                       {topDrinker.name}
                     </p>
                     <p className="text-sm opacity-90">
-                      {topDrinker.drinksCount} gorgée{topDrinker.drinksCount > 1 ? 's' : ''}
+                      {topDrinker.drinksCount} {t.stats.drinks}
                     </p>
                   </div>
                 </CardContent>
@@ -213,7 +210,7 @@ export default function StatsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl">
                   <Beer className="w-5 h-5 text-orange-600" />
-                  Joueurs
+                  {t.stats.playerStats}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -230,7 +227,7 @@ export default function StatsPage() {
                           {player.name}
                         </h4>
                         <p className="text-sm text-gray-600">
-                          {player.challengesCompleted.length} défi{player.challengesCompleted.length > 1 ? 's' : ''}
+                          {player.challengesCompleted.length} {t.stats.challengesCompleted}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
@@ -238,7 +235,7 @@ export default function StatsPage() {
                           <p className="text-2xl font-bold text-orange-600" data-testid={`player-drinks-${index}`}>
                             {player.drinksCount}
                           </p>
-                          <p className="text-xs text-gray-500">gorgée{player.drinksCount > 1 ? 's' : ''}</p>
+                          <p className="text-xs text-gray-500">{t.stats.drinks}</p>
                         </div>
                         <Button
                           onClick={() => handleAddDrink(player.id, player.drinksCount)}
@@ -262,7 +259,7 @@ export default function StatsPage() {
               <Card className="bg-purple-100 border-2 border-purple-300">
                 <CardContent className="pt-6 text-center">
                   <p className="text-purple-900 font-semibold">
-                    ⚡ Roue Bonus utilisée pendant cette partie
+                    {t.stats.bonusUsed}
                   </p>
                 </CardContent>
               </Card>

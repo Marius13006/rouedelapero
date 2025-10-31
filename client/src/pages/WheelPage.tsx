@@ -82,10 +82,10 @@ export default function WheelPage() {
   }
 
   const modeLabels: Record<GameMode, string> = {
-    friends: "Apéro entre amis",
-    family: "Famille",
-    couple: "Couple",
-    custom: "Personnalisé",
+    friends: t.home.modes.friends,
+    family: t.home.modes.family,
+    couple: t.home.modes.couple,
+    custom: t.home.modes.custom,
   };
 
   const handleSpin = () => {
@@ -189,12 +189,12 @@ export default function WheelPage() {
         {party && (
           <>
             <p className="text-white/90 text-sm mt-2" data-testid="text-players-count">
-              {party.players.length} joueurs
+              {party.players.length} {t.wheel.players}
             </p>
             {party.targetChallenges && (
               <div className="mt-2 inline-block bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
                 <p className="text-white font-semibold text-sm" data-testid="text-progress">
-                  {party.challengesCompletedCount} / {party.targetChallenges} défis
+                  {party.challengesCompletedCount} / {party.targetChallenges} {t.wheel.progress}
                 </p>
               </div>
             )}
@@ -261,7 +261,7 @@ export default function WheelPage() {
           className="min-w-64 bg-white text-orange-600 font-bold text-xl rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 disabled:scale-100"
         >
           <RotateCw className={`w-6 h-6 mr-2 ${isSpinning ? 'animate-spin' : ''}`} />
-          <span data-testid="text-spin-status">{isSpinning ? "La roue tourne..." : "Tourner la roue"}</span>
+          <span data-testid="text-spin-status">{isSpinning ? t.wheel.spinning : t.wheel.spinButton}</span>
         </Button>
 
         {canUseBonus && (
@@ -273,7 +273,7 @@ export default function WheelPage() {
             className="min-w-64 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold text-lg rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
           >
             <Zap className="w-5 h-5 mr-2" />
-            Roue Bonus (1x)
+            {t.wheel.bonusButton}
           </Button>
         )}
       </motion.div>
@@ -303,11 +303,10 @@ export default function WheelPage() {
                   <Zap className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
                 </motion.div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  Roue Bonus Premium
+                  {t.wheel.bonusTitle}
                 </h3>
                 <p className="text-gray-600 mb-6">
-                  Utilise ta roue bonus unique pour obtenir un effet spécial :
-                  <strong> Double gage</strong> ou <strong>Échange de défi</strong> !
+                  {t.wheel.bonusDescription}
                 </p>
                 <div className="flex gap-3">
                   <Button
@@ -316,14 +315,14 @@ export default function WheelPage() {
                     variant="outline"
                     className="flex-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                   >
-                    Annuler
+                    {t.wheel.cancel}
                   </Button>
                   <Button
                     onClick={handleBonusSpin}
                     data-testid="button-confirm-bonus"
                     className="flex-1 bg-gradient-to-r from-yellow-400 to-amber-500 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                   >
-                    Lancer !
+                    {t.wheel.launch}
                   </Button>
                 </div>
               </div>

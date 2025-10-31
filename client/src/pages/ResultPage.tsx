@@ -92,12 +92,12 @@ export default function ResultPage() {
   };
 
   const handleShare = async () => {
-    const shareText = `La Roue de l'Apéro : ${challenge}`;
+    const shareText = `${t.home.title} : ${challenge}`;
     
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "La Roue de l'Apéro",
+          title: t.home.title,
           text: shareText,
         });
       } catch (err) {
