@@ -4,7 +4,7 @@
 
 La Roue de l'Apéro is a festive web application offering an interactive spinning wheel game for social gatherings. Users can select various game modes (friends, family, couple, or custom) to receive fun challenges. The application features a vibrant orange-to-red gradient design, a mobile-first approach, and focuses on immediate engagement and a playful user experience. Its premium mode includes a comprehensive party management system with over 200 exclusive challenges, player tracking, drink statistics, and customizable challenge targets, aiming to enhance social interactions and party dynamics.
 
-**Multi-language Support**: The application supports 4 languages (French, English, Spanish, German) with a language selector on the homepage. User language preference persists in localStorage.
+**Multi-language Support**: The application supports 6 languages (French, English, Spanish, German, Italian, Portuguese) with a language selector on the homepage. User language preference persists in localStorage.
 
 ## User Preferences
 
@@ -15,7 +15,7 @@ Preferred communication style: Simple, everyday language.
 ### Frontend Architecture
 The frontend is built with **React 18** and **TypeScript**, using **Vite** for building. **Wouter** handles client-side routing. UI components are developed using **shadcn/ui** (New York style) and **Radix UI** primitives, styled with **Tailwind CSS**. **Framer Motion** is integrated for fluid animations. The design system uses custom CSS variables for colors, Google Fonts (Quicksand, Poppins), and a mobile-first responsive approach. State management leverages **TanStack Query** for server state and React hooks for local component state.
 
-**Internationalization**: A custom i18n system (`client/src/lib/i18n.ts`) provides translations for French, English, Spanish, and German. The `LanguageContext` (`client/src/contexts/LanguageContext.tsx`) manages language state with SSR-safe localStorage persistence. All pages use the `useLanguage()` hook to access translations.
+**Internationalization**: A custom i18n system (`client/src/lib/i18n.ts`) provides translations for French, English, Spanish, German, Italian, and Portuguese. The `LanguageContext` (`client/src/contexts/LanguageContext.tsx`) manages language state with SSR-safe localStorage persistence. All pages use the `useLanguage()` hook to access translations. Challenge translations are managed separately in `client/src/lib/challenges-i18n.ts` with the `getChallengeText()` helper function for dynamic content.
 
 ### Backend Architecture
 The backend uses **Express.js** with **TypeScript** and an ESM module system. It provides a RESTful API under the `/api` prefix for managing premium state and game parties, with **Zod** for validation and robust error handling. The server integrates with Vite for HMR during development and serves static assets in production.
