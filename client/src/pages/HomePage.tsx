@@ -68,7 +68,7 @@ export default function HomePage() {
           >
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4" />
-              <SelectValue />
+              <span>{languageNames[language]}</span>
             </div>
           </SelectTrigger>
           <SelectContent>
