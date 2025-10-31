@@ -60,16 +60,14 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
-      <div className="absolute top-4 right-4 z-10">
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <Globe className="w-4 h-4 text-white" />
         <Select value={language} onValueChange={(value) => setLanguage(value as Language)}>
           <SelectTrigger 
-            className="w-[180px] bg-white/90 backdrop-blur-sm border-2 border-white/50 hover:bg-white hover:scale-105 transition-all duration-200"
+            className="w-[150px] bg-white/90 backdrop-blur-sm border-2 border-white/50 hover:bg-white hover:scale-105 transition-all duration-200"
             data-testid="select-language"
           >
-            <div className="flex items-center gap-2">
-              <Globe className="w-4 h-4" />
-              <span>{languageNames[language]}</span>
-            </div>
+            <SelectValue placeholder="Français" />
           </SelectTrigger>
           <SelectContent>
             {(Object.keys(languageNames) as Language[]).map((lang) => (
