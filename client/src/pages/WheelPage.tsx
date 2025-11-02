@@ -1,3 +1,4 @@
+// client/src/pages/WheelPage.tsx  (ou remplace le fichier existant contenant le composant WheelPage)
 import { useState, useEffect } from "react";
 import { useLocation, useRoute } from "wouter";
 import { ArrowLeft, RotateCw, Zap, Trophy } from "lucide-react";
@@ -10,6 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getChallengeText } from "@/lib/challenges-i18n";
+import { buildWheelItems, upsertCustomChallenge } from "@/lib/challenges-utils";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
@@ -21,7 +23,7 @@ export default function WheelPage() {
   const { t } = useLanguage();
 
   const mode = params?.mode as GameMode;
-  
+
   // Récupérer le partyId depuis l'URL
   const searchParams = new URLSearchParams(window.location.search);
   const partyId = searchParams.get('partyId');
@@ -89,22 +91,49 @@ export default function WheelPage() {
     custom: t.home.modes.custom,
   };
 
+  // Préparer ids et items (textes lisibles) pour la roue
+  const ids = challenges[mode].map((c) => c.id);
+
+  // Déduire la langue depuis le context t si possible, sinon fallback 'fr'
+  const currentLang = ((t as any).lang || (t as any).locale || "fr") as any;
+  const items = buildWheelItems(ids, currentLang);
+
+  // debug rapide (supprimer en prod si tu veux)
+  useEffect(() => {
+    console.log("Wheel items preview:", items.slice(0, 12));
+  }, [items]);
+
+  // initialisation test (facultatif) : met un custom_24 pour vérification.
+  useEffect(() => {
+    upsertCustomChallenge("custom_24", {
+      fr: "Fais un tour sur toi-même et bois",
+      en: "Spin around and take a sip",
+      es: "Gira sobre ti mismo y bebe",
+      de: "Dreh dich im Kreis und trink",
+      it: "Gira su te stesso e bevi",
+      pt: "Gire em torno de si e beba",
+    });
+  }, []);
+
   const handleSpin = () => {
     if (isSpinning) return;
 
     setIsSpinning(true);
-    
-    const randomChallenge = challenges[mode][Math.floor(Math.random() * challenges[mode].length)];
+
+    // sélectionne un item lisible (id + text)
+    const randomIndex = Math.floor(Math.random() * items.length);
+    const randomItem = items[randomIndex];
+
     const spins = 5 + Math.random() * 3;
     const newRotation = rotation + (360 * spins) + Math.random() * 360;
-    
+
     setRotation(newRotation);
 
     setTimeout(() => {
       setIsSpinning(false);
       const redirectUrl = partyId 
-        ? `/result/${mode}/${encodeURIComponent(randomChallenge.id)}?partyId=${partyId}`
-        : `/result/${mode}/${encodeURIComponent(randomChallenge.id)}`;
+        ? `/result/${mode}/${encodeURIComponent(randomItem.id)}?partyId=${partyId}`
+        : `/result/${mode}/${encodeURIComponent(randomItem.id)}`;
       setLocation(redirectUrl);
     }, 4500);
   };
@@ -114,11 +143,11 @@ export default function WheelPage() {
 
     setIsSpinning(true);
     setShowBonusWheel(false);
-    
+
     const randomBonus = bonusChallenges[Math.floor(Math.random() * bonusChallenges.length)];
     const spins = 5 + Math.random() * 3;
     const newRotation = rotation + (360 * spins) + Math.random() * 360;
-    
+
     setRotation(newRotation);
 
     // Marquer le bonus comme utilisé
@@ -224,7 +253,7 @@ export default function WheelPage() {
               }}
             />
           </div>
-          
+
           <div className="w-full h-full">
             <motion.img
               src={wheelImage}
