@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getChallengeText } from "@/lib/challenges-i18n";
-import { buildWheelItems, upsertCustomChallenge } from "@/lib/challenges-utils";
+import { buildWheelItems, upsertCustomChallenge } from "@/lib/challenge-utils";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
