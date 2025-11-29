@@ -241,7 +241,7 @@ export default function StatsPage() {
                           onClick={() => handleAddDrink(player.id, player.drinksCount)}
                           data-testid={`button-add-drink-${index}`}
                           size="sm"
-                          disabled={addDrinkMutation.isPending}
+                          disabled={addDrinkMutation.isLoading}
                           className="bg-orange-500 hover:bg-orange-600 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                         >
                           <Beer className="w-4 h-4" />

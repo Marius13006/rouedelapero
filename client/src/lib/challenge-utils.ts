@@ -40,11 +40,16 @@ export function removeCustomChallenge(id: string) {
   }
 }
 
+/** Construit les éléments de la roue à partir des défis disponibles */
+export function buildWheelItems(challenges: string[], language: Language): string[] {
+  return challenges.map(id => getChallengeTextWithCustom(id, language));
+}
+
 /** Récupère le texte d'un challenge standard ou custom, fallback lisible */
 export function getChallengeTextWithCustom(challengeId: string, language: Language): string {
-  // 1) défi standard
-  const std = (challengeTexts as Record<string, Record<Language, string>>)[challengeId];
-  if (std) return std[language] || std.fr;
+  // 1) défi standard ou premium
+  const text = (challengeTexts as Record<string, Record<Language, string>>)[challengeId];
+  if (text) return text[language] || text.fr;
 
   // 2) défi custom (localStorage)
   const customs = loadCustomChallenges();
@@ -66,28 +71,4 @@ export function getChallengeTextWithCustom(challengeId: string, language: Langua
     return `${fallback[language] || 'Custom challenge'} #${num}`;
   }
   return fallback[language] || 'Custom challenge';
-}
-
-/** Prépare les items affichés dans la roue : [{ id, text }] */
-export function buildWheelItems(ids: string[], language: Language) {
-  const customs = loadCustomChallenges();
-  return ids.map(id => {
-    const std = (challengeTexts as Record<string, Record<Language, string>>)[id];
-    if (std) return { id, text: std[language] || std.fr };
-    const c = customs[id];
-    if (c) return { id, text: (c[language] || c.fr || c.en) as string };
-    if (id.startsWith('custom_')) {
-      const num = id.split('_')[1] || '';
-      const fallbackText = {
-        fr: `Défi personnalisé #${num}`,
-        en: `Custom challenge #${num}`,
-        es: `Desafío personalizado #${num}`,
-        de: `Benutzerdefinierte Herausforderung #${num}`,
-        it: `Sfida personalizzata #${num}`,
-        pt: `Desafio personalizado #${num}`,
-      }[language];
-      return { id, text: fallbackText || `Custom challenge #${num}` };
-    }
-    return { id, text: id };
-  });
 }

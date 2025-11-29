@@ -5,6 +5,29 @@ import { premiumStateSchema, playerSchema, gamePartySchema } from "@shared/schem
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Route pour obtenir une question premium spécifique
+  app.get("/api/premium/questions/:id", async (req, res) => {
+    try {
+      const question = await storage.getPremiumQuestion(req.params.id);
+      if (!question) {
+        return res.status(404).json({ error: "Question not found" });
+      }
+      res.json(question);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get question" });
+    }
+  });
+
+  // Route pour obtenir toutes les questions premium
+  app.get("/api/premium/questions", async (req, res) => {
+    try {
+      const questions = await storage.getAllPremiumQuestions();
+      res.json(questions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get questions" });
+    }
+  });
+
   app.get("/api/premium", async (req, res) => {
     try {
       const premiumState = await storage.getPremiumState();

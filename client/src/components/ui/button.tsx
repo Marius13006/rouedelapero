@@ -43,6 +43,10 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  // Ensure compatibility across the codebase where 'variant' and 'size' are passed as strings
+  // (some callers may pass values that TypeScript cannot infer from VariantProps).
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | string
+  size?: "default" | "sm" | "lg" | "icon" | string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

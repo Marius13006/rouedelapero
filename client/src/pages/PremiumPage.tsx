@@ -1,50 +1,44 @@
 import { useLocation } from "wouter";
 import { ArrowLeft, Sparkles, Edit3, Zap, Crown, RotateCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
 import { type PremiumState } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { loadPremiumState, savePremiumState } from "@/lib/premium-state";
+import { useState } from "react";
 
 export default function PremiumPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const [premiumState, setPremiumState] = useState<PremiumState>(() => loadPremiumState());
+  // Local placeholders for loading/mutation state (was referencing undefined variables)
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isPending, setIsPending] = useState<boolean>(false);
+  const [isSuccess, setIsSuccess] = useState<boolean>(false);
 
-  const { data: premiumState, isLoading } = useQuery<PremiumState>({
-    queryKey: ["/api/premium"],
-  });
+  const handleUnlock = () => {
+    setIsPending(true);
+    // simulate unlocking process
+    setTimeout(() => {
+      const newState = { isPremium: true };
+      savePremiumState(newState);
+      setPremiumState(newState);
+      setIsPending(false);
+      setIsSuccess(true);
 
-  const unlockMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/premium", { isPremium: true });
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/premium"] });
       toast({
         title: t.premium.unlockButton,
         description: t.premium.features.challenges,
       });
-      
-      setTimeout(() => {
-        setLocation("/party-setup");
-      }, 1500);
-    },
-    onError: () => {
-      toast({
-        title: t.common.error,
-        description: t.common.error,
-        variant: "destructive",
-      });
-    },
-  });
 
-  const handleUnlock = () => {
-    unlockMutation.mutate();
+      setTimeout(() => {
+        // Direct user to premium management (local editor for custom questions)
+        setLocation("/premium/manage");
+      }, 800);
+    }, 800);
   };
 
   if (isLoading) {
@@ -58,7 +52,7 @@ export default function PremiumPage() {
     );
   }
 
-  if (premiumState?.isPremium || unlockMutation.isSuccess) {
+  if (premiumState?.isPremium || isSuccess) {
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
@@ -237,13 +231,13 @@ export default function PremiumPage() {
         >
           <Button
             onClick={handleUnlock}
-            disabled={unlockMutation.isPending}
+            disabled={isPending}
             data-testid="button-unlock-premium"
             size="lg"
-            className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold text-xl rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 disabled:scale-100"
+            className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold text-xl rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95 disabled:opacity-70"
           >
             <Sparkles className="w-6 h-6 mr-3" />
-            <span data-testid="text-unlock-status">{unlockMutation.isPending ? t.common.loading : t.premium.unlockButton}</span>
+            <span data-testid="text-unlock-status">{isPending ? t.common.loading : t.premium.unlockButton}</span>
           </Button>
 
           <p className="text-center text-white/70 text-sm mt-4" data-testid="text-demo-notice">

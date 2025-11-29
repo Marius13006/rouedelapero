@@ -319,10 +319,10 @@ export default function PartySetupPage() {
             <Button
               onClick={handleStartParty}
               data-testid="button-start-party"
-              disabled={createPartyMutation.isPending}
+              disabled={createPartyMutation.isLoading}
               className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white text-xl font-bold py-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
             >
-              {createPartyMutation.isPending ? (
+              {createPartyMutation.isLoading ? (
                 t.common.loading
               ) : (
                 <>

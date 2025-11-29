@@ -8,7 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { challenges, type PremiumState } from "@shared/schema";
+// counts are derived from `challenges` in @shared/schema
 import { motion } from "framer-motion";
+import XpProgress from "@/components/ui/XpProgress";
+import Achievements from "@/components/ui/Achievements";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { languageNames, type Language } from "@/lib/i18n";
@@ -21,12 +24,14 @@ export default function HomePage() {
     queryKey: ['/api/premium'],
   });
 
-  const modeCounts = {
-    friends: challenges.friends.length,
-    family: challenges.family.length,
-    couple: challenges.couple.length,
-    custom: "200+",
-  };
+  // Use `challenges` from shared schema for reliable counts (avoids relying on an external DB file)
+  const modeCounts = (() => {
+    const friends = challenges.friends.length;
+    const couple = challenges.couple.length;
+    const customCount = challenges.custom.length;
+    const custom = customCount > 200 ? '200+' : String(customCount);
+    return { friends, couple, custom } as Record<string, number | string>;
+  })();
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -64,8 +69,8 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
-      <div className="absolute top-4 right-4 z-10">
+    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-br from-orange-500 via-orange-600 to-red-600">
+      <div className="absolute top-3 right-3 z-10">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -93,7 +98,7 @@ export default function HomePage() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="w-full max-w-md mx-auto text-center">
+  <div className="w-full max-w-lg mx-auto text-center">
         <motion.div
           className="py-8"
           initial="hidden"
@@ -101,89 +106,78 @@ export default function HomePage() {
           variants={titleVariants}
         >
           <div className="flex items-center justify-center gap-4 mb-4">
-            <Beer className="w-14 h-14 text-white" />
-            <h1 className="text-5xl md:text-6xl font-extrabold text-white drop-shadow-lg">
+            <Beer className="w-16 h-16 text-white" />
+            <h1 className="text-8xl md:text-[7.5rem] font-extrabold text-white drop-shadow-lg leading-tight">
               {t.home.title}
             </h1>
-            <Beer className="w-14 h-14 text-white" />
+            <Beer className="w-16 h-16 text-white" />
           </div>
           <p className="text-xl md:text-2xl text-white/90 font-medium">
             {t.home.subtitle}
           </p>
+          <div className="mt-4">
+            <XpProgress />
+            <Achievements />
+          </div>
         </motion.div>
 
         <motion.div
-          className="flex flex-col gap-6 pb-12"
+          className="grid grid-cols-1 sm:grid-cols-1 gap-6 pb-8"
           initial="hidden"
           animate="visible"
           variants={containerVariants}
         >
           <motion.div variants={itemVariants}>
-            <Button
-              onClick={() => setLocation("/wheel/friends")}
-              data-testid="button-mode-friends"
-              size="lg"
-              className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-            >
-              <div className="flex items-center gap-3">
-                <Beer className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">{t.home.modes.friends}</span>
-              </div>
-              <span className="text-sm text-orange-500 font-normal" data-testid="text-count-friends">
-                {modeCounts.friends} {t.wheel.progress}
-              </span>
-            </Button>
+            <div className="p-1">
+              <Button
+                onClick={() => setLocation('/wheel/friends')}
+                data-testid="button-mode-friends"
+                size="lg"
+                className="w-full h-40 bg-white text-orange-600 rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2 hover:scale-102 transition-transform duration-150 active:scale-98"
+              >
+                <Beer className="w-6 h-6 text-orange-600" />
+                <span className="text-2xl font-semibold text-orange-600">{t.home.modes.friends}</span>
+                <span className="text-sm text-orange-500" data-testid="text-count-friends">
+                  {modeCounts.friends} {t.wheel.progress}
+                </span>
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* Family mode intentionally hidden on Home page */}
+
+          <motion.div variants={itemVariants}>
+            <div className="p-1">
+              <Button
+                onClick={() => setLocation('/wheel/couple')}
+                data-testid="button-mode-couple"
+                size="lg"
+                className="w-full h-40 bg-white text-orange-600 rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2 hover:scale-102 transition-transform duration-150 active:scale-98"
+              >
+                <Heart className="w-6 h-6 text-orange-600" />
+                <span className="text-2xl font-semibold text-orange-600">{t.home.modes.couple}</span>
+                <span className="text-sm text-orange-500" data-testid="text-count-couple">
+                  {modeCounts.couple} {t.wheel.progress}
+                </span>
+              </Button>
+            </div>
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <Button
-              onClick={() => setLocation("/wheel/family")}
-              data-testid="button-mode-family"
-              size="lg"
-              className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-            >
-              <div className="flex items-center gap-3">
-                <Users className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">{t.home.modes.family}</span>
-              </div>
-              <span className="text-sm text-orange-500 font-normal" data-testid="text-count-family">
-                {modeCounts.family} {t.wheel.progress}
-              </span>
-            </Button>
-          </motion.div>
-
-          <motion.div variants={itemVariants}>
-            <Button
-              onClick={() => setLocation("/wheel/couple")}
-              data-testid="button-mode-couple"
-              size="lg"
-              className="w-full h-auto py-6 bg-white text-orange-600 font-bold rounded-2xl shadow-lg flex-col gap-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-            >
-              <div className="flex items-center gap-3">
-                <Heart className="w-7 h-7" />
-                <span className="text-xl md:text-2xl">{t.home.modes.couple}</span>
-              </div>
-              <span className="text-sm text-orange-500 font-normal" data-testid="text-count-couple">
-                {modeCounts.couple} {t.wheel.progress}
-              </span>
-            </Button>
-          </motion.div>
-
-          <motion.div variants={itemVariants}>
-            <Button
-              onClick={() => setLocation(premiumState?.isPremium ? "/party-setup" : "/premium")}
-              data-testid="button-mode-custom"
-              size="lg"
-              className="w-full h-auto py-6 bg-gradient-to-r from-yellow-400 to-amber-500 text-white font-bold rounded-2xl shadow-lg flex-col gap-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-            >
-              <div className="flex items-center gap-3">
-                {premiumState?.isPremium ? <Crown className="w-7 h-7" /> : <Lock className="w-7 h-7" />}
-                <span className="text-xl md:text-2xl">{t.home.modes.custom}</span>
-              </div>
-              <span className="text-sm text-white/90 font-normal" data-testid="text-count-custom">
-                {modeCounts.custom} {t.wheel.progress}
-              </span>
-            </Button>
+            <div className="p-1">
+              <Button
+                onClick={() => setLocation(premiumState?.isPremium ? '/party-setup' : '/premium')}
+                data-testid="button-mode-custom"
+                size="lg"
+                className="w-full h-40 bg-gradient-to-r from-yellow-400 to-amber-500 text-white rounded-2xl shadow-lg flex flex-col items-center justify-center gap-2 hover:scale-102 transition-transform duration-150 active:scale-98"
+              >
+                {premiumState?.isPremium ? <Crown className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
+                <span className="text-2xl font-semibold">{t.home.modes.custom}</span>
+                <span className="text-sm text-white/90" data-testid="text-count-custom">
+                  {modeCounts.custom} {t.wheel.progress}
+                </span>
+              </Button>
+            </div>
           </motion.div>
         </motion.div>
       </div>

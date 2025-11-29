@@ -1,23 +1,24 @@
 // client/src/pages/WheelPage.tsx  (ou remplace le fichier existant contenant le composant WheelPage)
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocation, useRoute } from "wouter";
 import { ArrowLeft, RotateCw, Zap, Trophy } from "lucide-react";
 import { challenges, bonusChallenges, type GameMode, type PremiumState, type GameParty } from "@shared/schema";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import wheelImage from "@assets/generated_images/Festive_colorful_spinning_wheel_534690da.png";
+import Wheel from "@/components/Wheel";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getChallengeText } from "@/lib/challenges-i18n";
 import { buildWheelItems, upsertCustomChallenge } from "@/lib/challenge-utils";
+import { loadPremiumState, savePremiumState } from "@/lib/premium-state";
 
 export default function WheelPage() {
   const [, params] = useRoute("/wheel/:mode");
   const [, setLocation] = useLocation();
   const [isSpinning, setIsSpinning] = useState(false);
-  const [rotation, setRotation] = useState(0);
+  const [spinTrigger, setSpinTrigger] = useState(0);
   const [showBonusWheel, setShowBonusWheel] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -28,10 +29,9 @@ export default function WheelPage() {
   const searchParams = new URLSearchParams(window.location.search);
   const partyId = searchParams.get('partyId');
 
-  const { data: premiumState, isLoading } = useQuery<PremiumState>({
-    queryKey: ["/api/premium"],
-    enabled: mode === "custom",
-  });
+  // Utiliser l'état premium local
+  const [premiumState, setPremiumState] = useState<PremiumState>(() => loadPremiumState());
+  const isLoading = false;
 
   const { data: party } = useQuery<GameParty>({
     queryKey: ['/api/party', partyId],
@@ -84,84 +84,36 @@ export default function WheelPage() {
     return null;
   }
 
-  const modeLabels: Record<GameMode, string> = {
+  const modeLabels = {
     friends: t.home.modes.friends,
     family: t.home.modes.family,
     couple: t.home.modes.couple,
     custom: t.home.modes.custom,
   };
 
-  // Préparer ids et items (textes lisibles) pour la roue
-  const ids = challenges[mode].map((c) => c.id);
-
-  // Déduire la langue depuis le context t si possible, sinon fallback 'fr'
-  const currentLang = ((t as any).lang || (t as any).locale || "fr") as any;
-  const items = buildWheelItems(ids, currentLang);
-
-  // debug rapide (supprimer en prod si tu veux)
-  useEffect(() => {
-    console.log("Wheel items preview:", items.slice(0, 12));
-  }, [items]);
-
-  // initialisation test (facultatif) : met un custom_24 pour vérification.
-  useEffect(() => {
-    upsertCustomChallenge("custom_24", {
-      fr: "Fais un tour sur toi-même et bois",
-      en: "Spin around and take a sip",
-      es: "Gira sobre ti mismo y bebe",
-      de: "Dreh dich im Kreis und trink",
-      it: "Gira su te stesso e bevi",
-      pt: "Gire em torno de si e beba",
-    });
-  }, []);
+  // Utilisation de useMemo pour mémoriser les calculs des items
+  const { items } = useMemo(() => {
+    const ids = challenges[mode].map((c) => c.id);
+    const currentLang = ((t as any).lang || (t as any).locale || "fr") as any;
+    const texts = buildWheelItems(ids, currentLang);
+    const wheelItems = texts.map((text, idx) => ({ id: ids[idx], text }));
+    return {
+      items: wheelItems
+    };
+  }, [mode, t]);
 
   const handleSpin = () => {
     if (isSpinning) return;
-
     setIsSpinning(true);
-
-    // sélectionne un item lisible (id + text)
-    const randomIndex = Math.floor(Math.random() * items.length);
-    const randomItem = items[randomIndex];
-
-    const spins = 5 + Math.random() * 3;
-    const newRotation = rotation + (360 * spins) + Math.random() * 360;
-
-    setRotation(newRotation);
-
-    setTimeout(() => {
-      setIsSpinning(false);
-      const redirectUrl = partyId 
-        ? `/result/${mode}/${encodeURIComponent(randomItem.id)}?partyId=${partyId}`
-        : `/result/${mode}/${encodeURIComponent(randomItem.id)}`;
-      setLocation(redirectUrl);
-    }, 4500);
+    setSpinTrigger((s) => s + 1);
   };
+
+  const [bonusSpinTrigger, setBonusSpinTrigger] = useState(0);
 
   const handleBonusSpin = () => {
     if (isSpinning) return;
-
     setIsSpinning(true);
-    setShowBonusWheel(false);
-
-    const randomBonus = bonusChallenges[Math.floor(Math.random() * bonusChallenges.length)];
-    const spins = 5 + Math.random() * 3;
-    const newRotation = rotation + (360 * spins) + Math.random() * 360;
-
-    setRotation(newRotation);
-
-    // Marquer le bonus comme utilisé
-    if (partyId) {
-      markBonusUsedMutation.mutate();
-    }
-
-    setTimeout(() => {
-      setIsSpinning(false);
-      const redirectUrl = partyId 
-        ? `/result/${mode}/${encodeURIComponent(randomBonus.id)}?partyId=${partyId}&bonus=true`
-        : `/result/${mode}/${encodeURIComponent(randomBonus.id)}`;
-      setLocation(redirectUrl);
-    }, 4500);
+    setBonusSpinTrigger((s) => s + 1);
   };
 
   const canUseBonus = mode === "custom" && partyId && party && !party.bonusUsed;
@@ -255,24 +207,13 @@ export default function WheelPage() {
           </div>
 
           <div className="w-full h-full">
-            <motion.img
-              src={wheelImage}
-              alt="Roue de l'apéro"
-              data-testid="img-wheel"
-              className="w-full h-full object-contain drop-shadow-2xl"
-              style={{
-                transform: `rotate(${rotation}deg)`,
-                transition: isSpinning ? 'transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'none',
-                mixBlendMode: 'multiply',
-              }}
-              animate={isSpinning ? {
-                filter: ["brightness(1)", "brightness(1.1)", "brightness(1)"],
-              } : {}}
-              transition={{
-                duration: 0.5,
-                repeat: isSpinning ? Infinity : 0,
-              }}
-            />
+            <Wheel items={items} spinTrigger={spinTrigger} onFinish={(it)=>{
+              setIsSpinning(false);
+              const redirectUrl = partyId 
+                ? `/result/${mode}/${encodeURIComponent(it.id)}?partyId=${partyId}`
+                : `/result/${mode}/${encodeURIComponent(it.id)}`;
+              setLocation(redirectUrl);
+            }} />
           </div>
         </motion.div>
       </div>
@@ -326,35 +267,51 @@ export default function WheelPage() {
               data-testid="modal-bonus"
             >
               <div className="text-center">
-                <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
-                >
-                  <Zap className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-                </motion.div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  {t.wheel.bonusTitle}
-                </h3>
-                <p className="text-gray-600 mb-6">
-                  {t.wheel.bonusDescription}
-                </p>
-                <div className="flex gap-3">
-                  <Button
-                    onClick={() => setShowBonusWheel(false)}
-                    data-testid="button-cancel-bonus"
-                    variant="outline"
-                    className="flex-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-                  >
-                    {t.wheel.cancel}
-                  </Button>
-                  <Button
-                    onClick={handleBonusSpin}
-                    data-testid="button-confirm-bonus"
-                    className="flex-1 bg-gradient-to-r from-yellow-400 to-amber-500 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
-                  >
-                    {t.wheel.launch}
-                  </Button>
-                </div>
+                {bonusSpinTrigger === 0 ? (
+                  <>
+                    <motion.div
+                      animate={{ rotate: [0, 10, -10, 0] }}
+                      transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
+                    >
+                      <Zap className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+                    </motion.div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                      {t.wheel.bonusTitle}
+                    </h3>
+                    <p className="text-gray-600 mb-6">
+                      {t.wheel.bonusDescription}
+                    </p>
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => setShowBonusWheel(false)}
+                        data-testid="button-cancel-bonus"
+                        variant="outline"
+                        className="flex-1 hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                      >
+                        {t.wheel.cancel}
+                      </Button>
+                      <Button
+                        onClick={handleBonusSpin}
+                        data-testid="button-confirm-bonus"
+                        className="flex-1 bg-gradient-to-r from-yellow-400 to-amber-500 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
+                      >
+                        {t.wheel.launch}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div>
+                    <Wheel items={bonusChallenges.map(b => ({ id: b.id, text: getChallengeText(b.id, (t as any).lang || 'fr')}))} spinTrigger={bonusSpinTrigger} onFinish={(it)=>{
+                      setIsSpinning(false);
+                      setShowBonusWheel(false);
+                      if (partyId) markBonusUsedMutation.mutate();
+                      const redirectUrl = partyId 
+                        ? `/result/${mode}/${encodeURIComponent(it.id)}?partyId=${partyId}&bonus=true`
+                        : `/result/${mode}/${encodeURIComponent(it.id)}?bonus=true`;
+                      setLocation(redirectUrl);
+                    }} />
+                  </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

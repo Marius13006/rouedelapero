@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getChallengeText } from "@/lib/challenges-i18n";
+import { getChallengeTextWithCustom } from "@/lib/challenge-utils";
 
 export default function ResultPage() {
   const [, params] = useRoute("/result/:mode/:challenge");
@@ -20,7 +20,7 @@ export default function ResultPage() {
 
   const mode = params?.mode as GameMode;
   const challengeId = params?.challenge ? decodeURIComponent(params.challenge) : "";
-  const challengeText = getChallengeText(challengeId, language);
+  const challengeText = getChallengeTextWithCustom(challengeId, language as any);
   
   const searchParams = new URLSearchParams(window.location.search);
   const partyId = searchParams.get('partyId');
@@ -87,10 +87,10 @@ export default function ResultPage() {
   }
 
   const modeIcons: Record<GameMode, React.ReactNode> = {
-    friends: <Beer className="w-16 h-16 text-orange-600" data-testid="icon-mode-friends" />,
-    family: <Users className="w-16 h-16 text-orange-600" data-testid="icon-mode-family" />,
-    couple: <Heart className="w-16 h-16 text-orange-600" data-testid="icon-mode-couple" />,
-    custom: <Sparkles className="w-16 h-16 text-orange-600" data-testid="icon-mode-custom" />,
+    friends: <Beer data-testid="icon-mode-friends" />,
+    family: <Users data-testid="icon-mode-family" />,
+    couple: <Heart data-testid="icon-mode-couple" />,
+    custom: <Sparkles data-testid="icon-mode-custom" />,
   };
 
   const handleShare = async () => {
@@ -214,7 +214,12 @@ export default function ResultPage() {
                     ease: "easeOut",
                   }}
                 >
-                  {modeIcons[mode]}
+                  {/* Larger circular icon / party badge for better visibility */}
+                  <div className="w-28 h-28 rounded-full bg-white/95 flex items-center justify-center shadow-2xl">
+                    <div className="w-14 h-14 text-orange-600">
+                      {modeIcons[mode]}
+                    </div>
+                  </div>
                 </motion.div>
                 <motion.h2
                   className="text-3xl md:text-4xl font-bold text-orange-600 mb-6"
@@ -286,7 +291,7 @@ export default function ResultPage() {
                 <Button
                   onClick={handleConfirmDrinks}
                   data-testid="button-confirm-drinks"
-                  disabled={selectedPlayers.size === 0 || addDrinksMutation.isPending}
+                  disabled={selectedPlayers.size === 0 || addDrinksMutation.isLoading}
                   className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white hover:scale-105 hover:shadow-2xl transition-all duration-200 active:scale-95"
                 >
                   <Beer className="w-4 h-4 mr-2" />

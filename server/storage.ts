@@ -1,6 +1,9 @@
 import { type PremiumState, type GameParty, type Player } from "@shared/schema";
+import { PremiumQuestion, premiumQuestions } from "@shared/premium-questions";
 
 export interface IStorage {
+  getPremiumQuestion(id: string): Promise<PremiumQuestion | null>;
+  getAllPremiumQuestions(): Promise<PremiumQuestion[]>;
   getPremiumState(): Promise<PremiumState>;
   setPremiumState(isPremium: boolean): Promise<PremiumState>;
   
@@ -20,10 +23,20 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private premiumState: PremiumState;
   private gameParties: Map<string, GameParty>;
+  private premiumQuestionsList: PremiumQuestion[];
 
   constructor() {
     this.premiumState = { isPremium: false };
     this.gameParties = new Map();
+    this.premiumQuestionsList = premiumQuestions;
+  }
+
+  async getPremiumQuestion(id: string): Promise<PremiumQuestion | null> {
+    return this.premiumQuestionsList.find(q => q.id === id) || null;
+  }
+
+  async getAllPremiumQuestions(): Promise<PremiumQuestion[]> {
+    return this.premiumQuestionsList;
   }
 
   async getPremiumState(): Promise<PremiumState> {
